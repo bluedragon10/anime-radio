@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3e78"/>
+      <stop offset="28%" stop-color="#9e5375"/>
+      <stop offset="52%" stop-color="#f08959"/>
+      <stop offset="68%" stop-color="#ffd28a"/>
+      <stop offset="100%" stop-color="#1a1829"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.56" r="0.38">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="35%" stop-color="#ffbb6e" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#f06e4d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d47b59"/>
+      <stop offset="30%" stop-color="#5d4269"/>
+      <stop offset="100%" stop-color="#161426"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#sunset)"/>
+  <circle cx="300" cy="495" r="240" fill="url(#sun)"/>
+  <circle cx="300" cy="488" r="76" fill="#fff2be"/>
+
+  <!-- Painted evening clouds -->
+  <g opacity="0.72">
+    <ellipse cx="145" cy="245" rx="165" ry="28" fill="#ffb899"/>
+    <ellipse cx="455" cy="295" rx="175" ry="26" fill="#f5a184"/>
+    <ellipse cx="290" cy="368" rx="215" ry="20" fill="#ffd9a8" opacity="0.65"/>
+  </g>
+
+  <!-- Distant mountain ridge -->
+  <path d="M0,492 Q120,420 260,468 Q410,415 600,480 L600,565 L0,565 Z" fill="#4f3758"/>
+
+  <!-- Steel truss bridge spanning the river -->
+  <g fill="none" stroke="#241c33" stroke-width="6">
+    <line x1="0" y1="538" x2="600" y2="538"/>
+    <line x1="0" y1="472" x2="600" y2="472"/>
+    <path d="M0,538 L55,472 L110,538 L165,472 L220,538 L275,472 L330,538 L385,472 L440,538 L495,472 L550,538 L600,478"/>
+  </g>
+  <!-- Bridge piers -->
+  <g fill="#1c1528">
+    <rect x="108" y="538" width="24" height="120"/>
+    <rect x="310" y="538" width="24" height="120"/>
+    <rect x="492" y="538" width="24" height="120"/>
+  </g>
+
+  <!-- Vintage cream-and-teal Japanese commuter train -->
+  <g transform="translate(80 486)">
+    <!-- Car 1 -->
+    <rect x="0" y="0" width="145" height="48" rx="6" fill="#f2e6cf"/>
+    <rect x="0" y="28" width="145" height="20" fill="#287a7a"/>
+    <g fill="#ffdf8a" filter="url(#glow)">
+      <rect x="12" y="10" width="18" height="13" rx="2"/>
+      <rect x="38" y="10" width="18" height="13" rx="2"/>
+      <rect x="64" y="10" width="18" height="13" rx="2"/>
+      <rect x="90" y="10" width="18" height="13" rx="2"/>
+      <rect x="116" y="10" width="18" height="13" rx="2"/>
+    </g>
+    <!-- Car 2 -->
+    <rect x="155" y="0" width="145" height="48" rx="6" fill="#f2e6cf"/>
+    <rect x="155" y="28" width="145" height="20" fill="#287a7a"/>
+    <g fill="#ffdf8a" filter="url(#glow)">
+      <rect x="167" y="10" width="18" height="13" rx="2"/>
+      <rect x="193" y="10" width="18" height="13" rx="2"/>
+      <rect x="219" y="10" width="18" height="13" rx="2"/>
+      <rect x="245" y="10" width="18" height="13" rx="2"/>
+      <rect x="271" y="10" width="18" height="13" rx="2"/>
+    </g>
+    <!-- Car 3 -->
+    <rect x="310" y="0" width="132" height="48" rx="8" fill="#f2e6cf"/>
+    <rect x="310" y="28" width="132" height="20" fill="#287a7a"/>
+    <g fill="#ffdf8a" filter="url(#glow)">
+      <rect x="322" y="10" width="18" height="13" rx="2"/>
+      <rect x="348" y="10" width="18" height="13" rx="2"/>
+      <rect x="374" y="10" width="18" height="13" rx="2"/>
+      <rect x="404" y="10" width="24" height="13" rx="2"/>
+    </g>
+    <!-- Headlight -->
+    <circle cx="436" cy="36" r="5" fill="#fffbe0" filter="url(#glow)"/>
+  </g>
+
+  <!-- Calm indigo sunset river -->
+  <rect x="0" y="544" width="600" height="356" fill="url(#river)"/>
+  <!-- Shimmering sun & train window reflections -->
+  <g fill="#ffca85" opacity="0.48">
+    <rect x="240" y="565" width="120" height="5" rx="3"/>
+    <rect x="215" y="582" width="170" height="4" rx="2"/>
+    <rect x="255" y="600" width="90" height="4" rx="2"/>
+    <rect x="115" y="562" width="16" height="4" rx="2"/>
+    <rect x="165" y="576" width="18" height="4" rx="2"/>
+    <rect x="355" y="568" width="20" height="4" rx="2"/>
+    <rect x="425" y="592" width="22" height="4" rx="2"/>
+    <rect x="268" y="625" width="66" height="3" rx="2"/>
+  </g>
+
+  <!-- Foreground riverbank & lone traveler silhouette -->
+  <path d="M0,710 Q210,665 390,715 Q510,745 600,720 L600,900 L0,900 Z" fill="#141122"/>
+  <g fill="#120e1c">
+    <circle cx="446" cy="645" r="14"/>
+    <path d="M428,662 Q446,658 464,662 L472,742 L422,742 Z"/>
+    <!-- Film camera lifted slightly -->
+    <rect x="415" y="655" width="16" height="11" rx="2"/>
+  </g>
+
+  <!-- Crimson autumn maple leaves drifting across the foreground -->
+  <g fill="#d9463b" opacity="0.9">
+    <path d="M120,210 l8,-12 l4,9 l12,-3 l-7,10 l7,8 l-11,2 l-3,10 l-6,-9 l-11,3 l5,-10 z"/>
+    <path d="M485,175 l7,-10 l3,8 l10,-2 l-6,8 l6,7 l-9,2 l-2,8 l-5,-7 l-9,2 l4,-8 z" fill="#f06e3e"/>
+    <path d="M90,410 l9,-13 l4,10 l13,-3 l-8,11 l8,9 l-12,2 l-3,11 l-7,-10 l-12,3 l6,-11 z"/>
+    <path d="M510,360 l7,-11 l4,8 l11,-2 l-6,9 l6,7 l-10,2 l-2,9 l-6,-8 l-10,2 l5,-9 z" fill="#e6533c"/>
+    <path d="M175,650 l9,-13 l4,10 l12,-3 l-7,10 l7,9 l-11,2 l-3,10 l-6,-9 l-11,3 l5,-10 z" fill="#c93832"/>
+    <path d="M350,760 l8,-11 l4,8 l10,-3 l-6,9 l6,7 l-9,2 l-3,9 l-5,-8 l-9,2 l4,-8 z" fill="#f07243"/>
+  </g>
+
+  <!-- Cinematic subtle bottom darkening for readable text overlay -->
+  <linearGradient id="vig" x1="0" y1="0.6" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0b0914" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#0b0914" stop-opacity="0.72"/>
+  </linearGradient>
+  <rect width="600" height="900" fill="url(#vig)"/>
+</svg>

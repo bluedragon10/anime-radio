@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Moe FM · 萌否电台 (iOS App)</title>
+  <link rel="icon" type="image/jpeg" href="assets/icon.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="studio-stage">
+    <!-- Minimal ambient header strip outside the phone bezel (desktop only) -->
+    <div class="studio-chrome studio-top">
+      <div class="studio-brand">
+        <img src="assets/icon.jpg" alt="Moe FM" class="studio-app-icon" />
+        <div>
+          <div class="studio-title">Moe FM <span class="studio-ver">v2.0.1</span></div>
+          <div class="studio-sub">萌音绕梁，三日不绝 · iOS 6 Client</div>
+        </div>
+      </div>
+      <div class="studio-actions">
+        <button id="studio-lang-btn" class="studio-pill" type="button">中文</button>
+        <button id="studio-upload-btn" class="studio-pill" type="button">+ MP3</button>
+      </div>
+    </div>
+
+    <!-- Authentic iPhone 5 / iOS 6 Device Frame (drops bezel automatically on mobile) -->
+    <div class="iphone-frame" id="iphone-frame">
+      <div class="iphone-speaker" aria-hidden="true">
+        <span class="iphone-cam"></span>
+        <span class="iphone-slit"></span>
+      </div>
+
+      <div class="iphone-screen" id="iphone-screen">
+        <!-- Classic iOS 6 Pure Black Status Bar -->
+        <div class="ios-status-bar" aria-hidden="true">
+          <div class="status-left">
+            <span class="signal-bars">
+              <i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i>
+            </span>
+            <span class="carrier-name">MoeFM</span>
+            <svg class="wifi-icon" viewBox="0 0 16 12" width="12" height="10" fill="currentColor">
+              <path d="M8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.2-2.1 1.1 1.1a3 3 0 0 1 4.2 0l1.1-1.1a4.5 4.5 0 0 0-6.4 0zm-2.6-2.6 1.1 1.1a6.6 6.6 0 0 1 9.4 0l1.1-1.1a8.2 8.2 0 0 0-11.6 0z"/>
+            </svg>
+          </div>
+          <div class="status-center" id="status-clock">8:50 PM</div>
+          <div class="status-right">
+            <span class="battery-icon"><span class="battery-fill"></span></span>
+          </div>
+        </div>
+
+        <!-- Screen Stack (animated horizontal iOS 6 push/pop transitions) -->
+        <div class="screen-stack" id="screen-stack">
+
+          <!-- SCREEN 1 & 2: Full-Screen Artwork Player (Hidden Swipe Controls) -->
+          <section class="ios-screen is-active" id="screen-player" data-screen="player" aria-label="Moe FM Player">
+            <div class="player-canvas" id="player-canvas">
+              <img id="cover-a" class="cover-img is-active" src="assets/cover-pastoral.jpg" alt="Album Artwork" draggable="false" />
+              <img id="cover-b" class="cover-img" src="assets/cover-pastoral.jpg" alt="" aria-hidden="true" draggable="false" />
+
+              <!-- Delicate invisible side swipe zones + subtle edge cue on hover -->
+              <div class="edge-cue edge-cue-left" id="edge-cue-left" aria-hidden="true"></div>
+              <div class="edge-cue edge-cue-right" id="edge-cue-right" aria-hidden="true"></div>
+
+              <!-- Brief first-load swipe hint pill (fades cleanly so cover stays pure) -->
+              <div class="ios-hint-pill" id="swipe-hint">‹ Swipe either side for controls ›</div>
+
+              <!-- Bottom dark gradient metadata + slide-up brushed-metal control bar -->
+              <div class="player-overlay-wrap" id="player-overlay-wrap">
+                <div class="player-meta-band" id="player-meta-band">
+                  <h1 class="meta-title" id="meta-title">Dawn Again</h1>
+                  <p class="meta-artist" id="meta-artist">Kurohane Orchestra</p>
+                  <p class="meta-album" id="meta-album">[MFM-0003] ALCHEMY &amp; DAWN — Final Chronicle</p>
+                </div>
+
+                <!-- Hidden dark metallic control bar (Screenshot 2!) -->
+                <div class="ios-control-bar" id="ios-control-bar" aria-hidden="true">
+                  <div class="mini-scrub" id="mini-scrub" title="Seek">
+                    <div class="mini-scrub-fill" id="mini-scrub-fill"></div>
+                  </div>
+                  <div class="ctrl-row">
+                    <button id="ctrl-play" class="ctrl-btn" type="button" aria-label="Play or Pause">
+                      <svg id="glyph-play" viewBox="0 0 28 28" width="28" height="28" fill="currentColor">
+                        <polygon points="7,4 24,14 7,24"></polygon>
+                      </svg>
+                      <svg id="glyph-pause" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" hidden>
+                        <rect x="6" y="4" width="5.5" height="20" rx="1.2"></rect>
+                        <rect x="16.5" y="4" width="5.5" height="20" rx="1.2"></rect>
+                      </svg>
+                    </button>
+
+                    <button id="ctrl-fav" class="ctrl-btn" type="button" aria-label="Favorite">
+                      <svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor">
+                        <path d="M14 24.4l-1.6-1.46C6.4 17.52 2.6 14.08 2.6 9.85 2.6 6.4 5.3 3.7 8.75 3.7c1.95 0 3.82.9 5.05 2.34 1.23-1.44 3.1-2.34 5.05-2.34 3.45 0 6.15 2.7 6.15 6.15 0 4.23-3.8 7.67-9.8 13.1L14 24.4z"/>
+                      </svg>
+                    </button>
+
+                    <button id="ctrl-trash" class="ctrl-btn" type="button" aria-label="Skip and Trash">
+                      <svg viewBox="0 0 28 28" width="26" height="26" fill="currentColor">
+                        <path d="M9.5 4h9l1 2H24v2.4H4V6h4.5l1-2zM6.5 10h15l-1.2 13.6a2 2 0 0 1-2 1.8H9.7a2 2 0 0 1-2-1.8L6.5 10zm4.2 3v8h1.8v-8h-1.8zm4.8 0v8h1.8v-8h-1.8z"/>
+                      </svg>
+                    </button>
+
+                    <button id="ctrl-next" class="ctrl-btn" type="button" aria-label="Next">
+                      <svg viewBox="0 0 28 28" width="27" height="27" fill="currentColor">
+                        <polygon points="5,5 19,14 5,23"></polygon>
+                        <rect x="20" y="5" width="3.5" height="18" rx="1"></rect>
+                      </svg>
+                    </button>
+
+                    <button id="ctrl-list" class="ctrl-btn ctrl-list-btn" type="button" aria-label="Favorites List">
+                      <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                        <line x1="5" y1="8" x2="23" y2="8"></line>
+                        <line x1="5" y1="14" x2="23" y2="14"></line>
+                        <line x1="5" y1="20" x2="23" y2="20"></line>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCREEN 3: Favorite Songs (喜爱的歌曲 — exact Screenshot 3!) -->
+          <section class="ios-screen" id="screen-favorites" data-screen="favorites" aria-label="Favorite Songs">
+            <header class="ios-nav-bar">
+              <button class="ios-bar-btn" id="fav-btn-left" type="button">Stations</button>
+              <h2 class="ios-nav-title" id="fav-nav-title">Favorite Songs</h2>
+              <button class="ios-bar-btn" id="fav-btn-right" type="button">All</button>
+            </header>
+            <div class="ios-scroll-body">
+              <ul class="ios-table-list" id="fav-list"></ul>
+            </div>
+            <button class="ios-bottom-bar" id="fav-bottom-bar" type="button">
+              <span class="bottom-station-label" data-station-label>Pastoral</span>
+            </button>
+          </section>
+
+          <!-- SCREEN 4: Album Details (专辑详情 — exact Screenshot 4!) -->
+          <section class="ios-screen" id="screen-album-detail" data-screen="albumDetail" aria-label="Album Details">
+            <header class="ios-nav-bar">
+              <button class="ios-back-btn" id="detail-btn-left" type="button"><span>Albums</span></button>
+              <h2 class="ios-nav-title" id="detail-nav-title">Album Details</h2>
+              <button class="ios-bar-btn" id="detail-btn-right" type="button">All</button>
+            </header>
+            <div class="ios-scroll-body">
+              <div class="album-hero" id="album-hero"></div>
+              <ul class="ios-table-list is-compact" id="album-track-list"></ul>
+            </div>
+            <button class="ios-bottom-bar" id="detail-bottom-bar" type="button">
+              <span class="bottom-station-label" data-station-label>Pastoral</span>
+            </button>
+          </section>
+
+          <!-- SCREEN 5: Favorite Albums (专辑) -->
+          <section class="ios-screen" id="screen-albums" data-screen="albums" aria-label="Favorite Albums">
+            <header class="ios-nav-bar">
+              <button class="ios-back-btn" id="albums-btn-left" type="button"><span>Favorites</span></button>
+              <h2 class="ios-nav-title" id="albums-nav-title">Albums</h2>
+              <button class="ios-bar-btn" id="albums-btn-right" type="button">Radio</button>
+            </header>
+            <div class="ios-scroll-body">
+              <ul class="ios-table-list" id="albums-list"></ul>
+            </div>
+            <button class="ios-bottom-bar" id="albums-bottom-bar" type="button">
+              <span class="bottom-station-label" data-station-label>Pastoral</span>
+            </button>
+          </section>
+
+          <!-- SCREEN 6: Radio Stations & Hub (电台 — iOS 6 Grouped Table) -->
+          <section class="ios-screen" id="screen-stations" data-screen="stations" aria-label="Radio Stations">
+            <header class="ios-nav-bar">
+              <button class="ios-bar-btn" id="stations-btn-left" type="button">Favorites</button>
+              <h2 class="ios-nav-title" id="stations-nav-title">Radio</h2>
+              <button class="ios-bar-btn" id="stations-btn-right" type="button">Account</button>
+            </header>
+            <div class="ios-scroll-body ios-grouped-bg" id="stations-body"></div>
+            <button class="ios-bottom-bar" id="stations-bottom-bar" type="button">
+              <span class="bottom-station-label" data-station-label>Pastoral</span>
+            </button>
+          </section>
+
+          <!-- SCREEN 7: Account & Local Settings (绑定萌否帐号) -->
+          <section class="ios-screen" id="screen-account" data-screen="account" aria-label="Account Settings">
+            <header class="ios-nav-bar">
+              <button class="ios-back-btn" id="account-btn-left" type="button"><span>Radio</span></button>
+              <h2 class="ios-nav-title" id="account-nav-title">Account</h2>
+              <button class="ios-bar-btn" id="account-btn-right" type="button">Done</button>
+            </header>
+            <div class="ios-scroll-body ios-grouped-bg" id="account-body"></div>
+            <button class="ios-bottom-bar" id="account-bottom-bar" type="button">
+              <span class="bottom-station-label" data-station-label>Pastoral</span>
+            </button>
+          </section>
+
+        </div>
+
+        <!-- Authentic iOS 6 Action Sheet Overlay (triggered by "All" button on Favorites) -->
+        <div class="ios-sheet-backdrop" id="ios-sheet-backdrop" hidden>
+          <div class="ios-action-sheet" id="ios-action-sheet">
+            <div class="sheet-group" id="sheet-options"></div>
+            <button class="sheet-btn sheet-cancel" id="sheet-cancel" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Subtle in-app toast HUD -->
+        <div class="ios-toast" id="ios-toast" hidden>
+          <span id="ios-toast-msg"></span>
+          <button id="ios-toast-undo" class="ios-toast-undo" type="button" hidden>Undo</button>
+        </div>
+      </div>
+
+      <!-- Classic recessed circular Home Button (jumps cleanly to Player!) -->
+      <button class="iphone-home-btn" id="iphone-home-btn" type="button" title="Return to Player" aria-label="Home — return to player">
+        <span class="home-square"></span>
+      </button>
+    </div>
+
+    <!-- Minimal quick-jump strip beneath the phone on desktop -->
+    <nav class="studio-chrome studio-bottom" aria-label="Preview screens">
+      <button class="jump-pill is-active" data-jump="player" type="button">Artwork</button>
+      <button class="jump-pill" data-jump="controls" type="button">Controls</button>
+      <button class="jump-pill" data-jump="favorites" type="button">Favorites</button>
+      <button class="jump-pill" data-jump="albumDetail" type="button">Album Details</button>
+      <button class="jump-pill" data-jump="stations" type="button">Radio</button>
+    </nav>
+  </div>
+
+  <input id="file-input-audio" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" multiple hidden />
+
+  <script src="data.js"></script>
+  <script src="moefou-api.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
