@@ -4,6 +4,9 @@
   const {
     FAV_TYPE_LOVE,
     FAV_TYPE_IGNORE,
+    RADIO_PRESETS,
+    resolveRadioSource,
+    startNowPlayingWatcher,
     toPlaylistItem,
     NoDuplicatesQueue,
     MoefouClient,
@@ -40,6 +43,29 @@
       browseAlbums: "Browse Albums",
       editFavorites: "Edit Favorites",
       uploadMp3: "Upload Local MP3",
+      importRadio: "Import Radio",
+      importRadioRow: "Import Radio Website…",
+      importGroup: "IMPORT RADIO WEBSITE",
+      importUrlPlaceholder: "e.g. listen.moe or https://…mp3",
+      importNamePlaceholder: "Station name (optional)",
+      importBtn: "Import & Play Radio",
+      importPresets: "QUICK PRESETS",
+      importedGroup: "IMPORTED RADIOS",
+      importHint:
+        "Type a radio website (like listen.moe, r-a-d.io, somafm.com/groovesalad, plaza.one, gensokyoradio.net) or a direct .mp3 / .aac / .ogg / .m3u / .pls stream URL.",
+      importResolving: "Resolving radio stream…",
+      importConnected: (t) => `Playing live: ${t}`,
+      importBuffering: "Connecting to live stream…",
+      importPlayError: "Couldn't play that stream. Try a direct MP3/AAC URL or another station.",
+      importMoeOffline: "moe.fm's original servers are offline. Try listen.moe or r-a-d.io instead!",
+      importCorsErr: (h) =>
+        `${h} blocks direct browser discovery (CORS). Paste the site's direct .mp3 / .aac / .m3u stream URL instead.`,
+      importNoStream: (h) =>
+        `No audio stream found on ${h}. Paste its direct .mp3 / .aac / .m3u stream URL.`,
+      importInvalidUrl: "Please enter a valid http:// or https:// website or stream URL.",
+      importEmptyList: "No imported radios yet.",
+      importDeleted: "Removed imported radio",
+      play: "Play",
       radioChannels: "RADIO CHANNELS",
       libraryGroup: "LIBRARY",
       accountGroup: "MOE FM ACCOUNT",
@@ -84,6 +110,29 @@
       browseAlbums: "浏览专辑",
       editFavorites: "编辑喜爱歌曲",
       uploadMp3: "上传本地 MP3",
+      importRadio: "导入电台",
+      importRadioRow: "导入网页电台…",
+      importGroup: "输入电台网站或音频流地址",
+      importUrlPlaceholder: "例如 listen.moe 或 https://…mp3",
+      importNamePlaceholder: "电台名称（可选）",
+      importBtn: "导入并播放电台",
+      importPresets: "推荐电台预设",
+      importedGroup: "已导入电台",
+      importHint:
+        "输入电台网站（如 listen.moe、r-a-d.io、somafm.com/groovesalad、plaza.one、gensokyoradio.net）或直链 .mp3 / .aac / .ogg / .m3u / .pls 地址即可播放。",
+      importResolving: "正在解析电台音频流…",
+      importConnected: (t) => `正在直播：${t}`,
+      importBuffering: "正在连接直播流…",
+      importPlayError: "无法播放该音频流，请尝试直链 MP3/AAC 或更换其他电台。",
+      importMoeOffline: "原 moe.fm 官方服务器已停服，推荐试试 listen.moe 或 r-a-d.io！",
+      importCorsErr: (h) =>
+        `${h} 限制了浏览器跨域读取 (CORS)，请改用该网站的直链 .mp3 / .aac / .m3u 音频地址。`,
+      importNoStream: (h) =>
+        `未在 ${h} 上检测到音频流，请直接粘贴其 .mp3 / .aac / .m3u 播放地址。`,
+      importInvalidUrl: "请输入有效的 http:// 或 https:// 网站或音频流地址。",
+      importEmptyList: "还没有导入的电台。",
+      importDeleted: "已移除该导入电台",
+      play: "播放",
       radioChannels: "电台频道",
       libraryGroup: "曲库",
       accountGroup: "萌否帐号",
@@ -136,6 +185,12 @@
       : ["alb-alchemy", "alb-pastoral"],
     trashedIds: Array.isArray(saved.trashedIds) ? saved.trashedIds : [],
     localTracks: [],
+    importedRadios: Array.isArray(saved.importedRadios) ? saved.importedRadios : [],
+    importDraftUrl: "",
+    importDraftName: "",
+    importStatus: null,
+    importBusy: false,
+    liveMeta: null, // { radioId, title, artist, album, cover }
     editFavorites: false,
     account: saved.account || { bound: false, displayName: "Guest", handle: "" },
     studioTheme: THEMES.includes(saved.studioTheme) ? saved.studioTheme : "default",
@@ -160,6 +215,7 @@
           favoriteIds: state.favoriteIds.filter((id) => !id.startsWith("local-")),
           favoriteAlbumIds: state.favoriteAlbumIds,
           trashedIds: state.trashedIds.filter((id) => !id.startsWith("local-")),
+          importedRadios: state.importedRadios.slice(0, 30),
           account: state.account,
           studioTheme: state.studioTheme,
           eq: state.eq,
@@ -172,10 +228,16 @@
   const L = () => TEXT[state.lang];
   const $ = (id) => document.getElementById(id);
 
-  const allTracks = () => [...state.localTracks, ...builtInTracks];
+  const allTracks = () => [...state.importedRadios, ...state.localTracks, ...builtInTracks];
   const getTrack = (id) => allTracks().find((t) => t.id === id) || builtInTracks[0];
   const getAlbum = (id) => albums.find((a) => a.id === id) || albums[0];
-  const getStation = (id) => stations.find((s) => s.id === id) || stations[0];
+  const getStation = (id) => {
+    const imp = state.importedRadios.find((r) => r.id === id);
+    if (imp) {
+      return { id: imp.id, name: imp.title, nameZh: imp.title, cover: imp.customCover || "assets/cover-jpop.jpg" };
+    }
+    return stations.find((s) => s.id === id) || stations[0];
+  };
 
   const tTitle = (tr) => (state.lang === "zh" && tr.titleZh ? tr.titleZh : tr.title);
   const tArtist = (tr) => (state.lang === "zh" && tr.artistZh ? tr.artistZh : tr.artist);
@@ -196,6 +258,8 @@
   }
 
   function stationQueue(stationId = state.stationId) {
+    const imp = state.importedRadios.find((r) => r.id === stationId);
+    if (imp) return [imp];
     const pool = allTracks().filter((tr) => !state.trashedIds.includes(tr.id));
     let raw = [];
     if (stationId === "all") raw = pool;
@@ -261,7 +325,7 @@
   }
 
   /* ==================== iOS Screen Navigation ==================== */
-  const SCREEN_ORDER = ["player", "favorites", "stations", "albums", "albumDetail", "account"];
+  const SCREEN_ORDER = ["player", "favorites", "stations", "albums", "albumDetail", "account", "importRadio"];
 
   function navigate(target) {
     const prevIdx = SCREEN_ORDER.indexOf(state.screen);
@@ -330,7 +394,18 @@
   }
 
   /* ==================== Artwork Crossfade ==================== */
-  function setCover(src) {
+  let fallbackCoverForError = "assets/cover-jpop.jpg";
+  ["cover-a", "cover-b"].forEach((id) => {
+    const imgEl = $(id);
+    imgEl.addEventListener("error", () => {
+      if (imgEl.getAttribute("src") !== fallbackCoverForError) {
+        imgEl.src = fallbackCoverForError;
+      }
+    });
+  });
+
+  function setCover(src, fallbackSrc = "assets/cover-jpop.jpg") {
+    fallbackCoverForError = fallbackSrc;
     const nextSlot = state.activeImgSlot === "a" ? "b" : "a";
     const nextImg = nextSlot === "a" ? $("cover-a") : $("cover-b");
     const prevImg = nextSlot === "a" ? $("cover-b") : $("cover-a");
@@ -341,11 +416,46 @@
     state.activeImgSlot = nextSlot;
   }
 
+  /* ==================== Live Radio Metadata Watcher ==================== */
+  let stopNowPlaying = null;
+
+  function syncNowPlayingWatcher(tr) {
+    if (stopNowPlaying) {
+      stopNowPlaying();
+      stopNowPlaying = null;
+    }
+    state.liveMeta = null;
+    if (!tr || !tr.streamUrl) return;
+
+    stopNowPlaying = startNowPlayingWatcher(tr, (meta) => {
+      if (state.currentTrackId !== tr.id) return;
+      state.liveMeta = {
+        radioId: tr.id,
+        title: meta.title || tr.title,
+        artist: meta.artist || tr.artist,
+        album: meta.album || "",
+        cover: meta.cover || null,
+      };
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: state.liveMeta.title,
+            artist: state.liveMeta.artist,
+            album: state.liveMeta.album || tr.title,
+            artwork: [{ src: state.liveMeta.cover || tr.customCover || "assets/cover-jpop.jpg" }],
+          });
+        } catch (_) {}
+      }
+      renderPlayer();
+    });
+  }
+
   /* ==================== Audio Playback ==================== */
   function playTrack(trackId, autoPlay = true) {
     const tr = getTrack(trackId);
     state.currentTrackId = tr.id;
     audio.loadTrack(tr, autoPlay);
+    syncNowPlayingWatcher(tr);
     if (autoPlay) {
       moefou.logListened(currentPlaylistItem());
     }
@@ -387,6 +497,13 @@
 
   function trashCurrent() {
     const id = state.currentTrackId;
+    if (state.importedRadios.some((r) => r.id === id)) {
+      state.stationId = "pastoral";
+      const q = stationQueue("pastoral");
+      playTrack(q.length ? q[0].id : "trk-01", true);
+      showToast(L().trashed);
+      return;
+    }
     if (!state.trashedIds.includes(id)) {
       state.trashedIds.push(id);
       persist();
@@ -400,19 +517,37 @@
   }
 
   audio.onTimeUpdate = (cur, dur) => {
+    const fill = $("mini-scrub-fill");
+    if (!Number.isFinite(dur) || dur === Infinity) {
+      fill.classList.add("is-live");
+      return;
+    }
+    fill.classList.remove("is-live");
     const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-    $("mini-scrub-fill").style.width = `${pct}%`;
+    fill.style.width = `${pct}%`;
   };
   audio.onEnded = () => nextTrack();
+  audio.onStreamStatus = (status) => {
+    if (status === "buffering") {
+      showToast(L().importBuffering);
+    } else if (status === "error") {
+      showToast(L().importPlayError);
+    }
+    renderPlayer();
+  };
 
   /* ==================== Render Screens ==================== */
   function renderPlayer() {
     const tr = getTrack(state.currentTrackId);
     const st = getStation(state.stationId);
+    const live = state.liveMeta && state.liveMeta.radioId === tr.id ? state.liveMeta : null;
     document.body.dataset.studioTheme = state.studioTheme;
-    setCover(tCover(tr));
+
+    const baseCover = tCover(tr);
+    setCover(live && live.cover ? live.cover : baseCover, baseCover);
+
     const titleEl = $("meta-title");
-    const displayTitle = tTitle(tr);
+    const displayTitle = live ? live.title : tTitle(tr);
     if (displayTitle.length > 22) {
       titleEl.classList.add("is-marquee");
       titleEl.innerHTML = `<span>${esc(displayTitle)}</span>`;
@@ -420,14 +555,20 @@
       titleEl.classList.remove("is-marquee");
       titleEl.textContent = displayTitle;
     }
-    $("meta-artist").textContent = tArtist(tr);
-    $("meta-album").textContent = tAlbum(tr);
+    $("meta-artist").textContent = live ? live.artist : tArtist(tr);
+    $("meta-album").textContent = live
+      ? live.album
+        ? `${live.album} · LIVE · ${tr.title}`
+        : `LIVE · ${tr.title}`
+      : tAlbum(tr);
     $("swipe-hint").textContent = L().swipeHint;
     $("studio-lang-btn").textContent = state.lang === "en" ? "中文" : "EN";
+    $("studio-radio-btn").textContent = state.lang === "zh" ? "+ 电台" : "+ Radio";
     $("glyph-play").style.display = audio.isPlaying ? "none" : "block";
     $("glyph-pause").style.display = audio.isPlaying ? "block" : "none";
     $("glyph-play").toggleAttribute("hidden", audio.isPlaying);
     $("glyph-pause").toggleAttribute("hidden", !audio.isPlaying);
+    $("mini-scrub-fill").classList.toggle("is-live", Boolean(tr.streamUrl) && audio.isPlaying);
     $("ctrl-fav").classList.toggle("is-fav", state.favoriteIds.includes(tr.id));
     updateJumpPills();
 
@@ -567,6 +708,7 @@
     body.innerHTML = `
       <div class="group-label">${text.radioChannels}</div>
       <ul class="grouped-card" id="st-card"></ul>
+      ${state.importedRadios.length ? `<div class="group-label">${text.importedGroup}</div><ul class="grouped-card" id="imp-st-card"></ul>` : ""}
       <div class="group-label">${text.libraryGroup}</div>
       <ul class="grouped-card" id="lib-card"></ul>
     `;
@@ -594,8 +736,28 @@
       stCard.appendChild(li);
     });
 
+    const impCard = body.querySelector("#imp-st-card");
+    if (impCard) {
+      state.importedRadios.forEach((r) => {
+        const li = document.createElement("li");
+        li.className = "grouped-row";
+        const active = r.id === state.stationId || r.id === state.currentTrackId;
+        li.innerHTML = `
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.title)}</span>
+          ${active ? `<span class="grouped-check">✓</span>` : `<span class="chevron">›</span>`}
+        `;
+        li.addEventListener("click", () => {
+          state.stationId = r.id;
+          playTrack(r.id, true);
+          navigate("player");
+        });
+        impCard.appendChild(li);
+      });
+    }
+
     const libCard = body.querySelector("#lib-card");
     [
+      { label: text.importRadioRow, act: () => navigate("importRadio") },
       { label: text.favorites, act: () => navigate("favorites") },
       { label: text.albums, act: () => navigate("albums") },
       { label: text.uploadMp3, act: () => $("file-input-audio").click() },
@@ -792,6 +954,148 @@
     $("ios-sheet-backdrop").hidden = false;
   }
 
+  /* ==================== Import Web Radio Screen ==================== */
+  async function runRadioImport(rawUrl, customName = "") {
+    const text = L();
+    state.importDraftUrl = rawUrl;
+    state.importDraftName = customName;
+    state.importBusy = true;
+    state.importStatus = { kind: "info", msg: text.importResolving };
+    renderImportRadio();
+
+    try {
+      const resolved = await resolveRadioSource(rawUrl);
+      const finalTitle = customName.trim() || resolved.title;
+      const existing = state.importedRadios.find((r) => r.streamUrl === resolved.streamUrl);
+      let entry = existing;
+      if (!entry) {
+        entry = {
+          id: `radio-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          albumId: null,
+          title: finalTitle,
+          artist: resolved.artist,
+          customAlbum: `LIVE · ${resolved.host}`,
+          customCover: resolved.cover || "assets/cover-jpop.jpg",
+          streamUrl: resolved.streamUrl,
+          siteUrl: resolved.siteUrl,
+          duration: Infinity,
+          stations: ["all"],
+        };
+        state.importedRadios.unshift(entry);
+      } else if (customName.trim()) {
+        entry.title = finalTitle;
+      }
+      state.importBusy = false;
+      state.importStatus = { kind: "ok", msg: text.importConnected(entry.title) };
+      state.stationId = entry.id;
+      persist();
+      playTrack(entry.id, true);
+      navigate("player");
+      setControlsOpen(true);
+      showToast(text.importConnected(entry.title));
+    } catch (err) {
+      state.importBusy = false;
+      let msg = text.importInvalidUrl;
+      if (err && err.message === "MOE_FM_OFFLINE") msg = text.importMoeOffline;
+      else if (err && (err.message === "CORS_OR_NETWORK" || err.message === "PLAYLIST_UNREADABLE")) {
+        msg = text.importCorsErr(err.host || rawUrl);
+      } else if (err && err.message === "NO_STREAM_FOUND") {
+        msg = text.importNoStream(err.host || rawUrl);
+      }
+      state.importStatus = { kind: "error", msg };
+      renderImportRadio();
+    }
+  }
+
+  function renderImportRadio() {
+    const text = L();
+    $("import-nav-title").textContent = text.importRadio;
+    $("import-btn-left").querySelector("span").textContent = text.radio;
+    $("import-btn-right").textContent = text.play;
+
+    const body = $("import-body");
+    body.innerHTML = `
+      <div class="group-label">${text.importGroup}</div>
+      <ul class="grouped-card">
+        <li class="grouped-row" style="cursor:default;">
+          <input id="imp-url" class="grouped-input" type="url" inputmode="url" placeholder="${esc(text.importUrlPlaceholder)}" value="${esc(state.importDraftUrl)}" />
+        </li>
+        <li class="grouped-row" style="cursor:default;">
+          <input id="imp-name" class="grouped-input" placeholder="${esc(text.importNamePlaceholder)}" value="${esc(state.importDraftName)}" />
+        </li>
+      </ul>
+      <button id="imp-submit" class="grouped-action-btn" type="button" ${state.importBusy ? "disabled" : ""}>${state.importBusy ? text.importResolving : text.importBtn}</button>
+      ${state.importStatus ? `<div class="import-status is-${state.importStatus.kind}">${esc(state.importStatus.msg)}</div>` : ""}
+      <div class="grouped-note">${esc(text.importHint)}</div>
+
+      <div class="group-label">${text.importPresets}</div>
+      <ul class="grouped-card">
+        <li class="grouped-row" style="cursor:default;">
+          <div class="theme-pills" id="imp-presets">
+            ${RADIO_PRESETS.map(
+              (p) =>
+                `<button type="button" class="theme-chip" data-preset-url="${esc(p.url)}" data-preset-label="${esc(p.label)}">${esc(p.label)}</button>`
+            ).join("")}
+          </div>
+        </li>
+      </ul>
+
+      <div class="group-label">${text.importedGroup}</div>
+      <ul class="grouped-card" id="imp-saved-list"></ul>
+    `;
+
+    const urlInput = body.querySelector("#imp-url");
+    const nameInput = body.querySelector("#imp-name");
+    urlInput.addEventListener("input", () => (state.importDraftUrl = urlInput.value));
+    nameInput.addEventListener("input", () => (state.importDraftName = nameInput.value));
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runRadioImport(urlInput.value, nameInput.value);
+    });
+    body.querySelector("#imp-submit").addEventListener("click", () => {
+      runRadioImport(urlInput.value, nameInput.value);
+    });
+
+    body.querySelectorAll("[data-preset-url]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        urlInput.value = btn.dataset.presetUrl;
+        nameInput.value = "";
+        runRadioImport(btn.dataset.presetUrl, "");
+      })
+    );
+
+    const savedList = body.querySelector("#imp-saved-list");
+    if (!state.importedRadios.length) {
+      savedList.innerHTML = `<li class="grouped-row" style="cursor:default;color:#7a8596;font-weight:500;">${esc(text.importEmptyList)}</li>`;
+    } else {
+      state.importedRadios.forEach((r) => {
+        const li = document.createElement("li");
+        li.className = "grouped-row";
+        li.innerHTML = `
+          <button class="delete-circle" type="button" aria-label="Delete">−</button>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.title)}</span>
+          <span class="chevron">›</span>
+        `;
+        li.addEventListener("click", (e) => {
+          if (e.target.closest(".delete-circle")) {
+            e.stopPropagation();
+            state.importedRadios = state.importedRadios.filter((x) => x.id !== r.id);
+            state.favoriteIds = state.favoriteIds.filter((id) => id !== r.id);
+            if (state.stationId === r.id) state.stationId = "pastoral";
+            if (state.currentTrackId === r.id) playTrack("trk-01", false);
+            persist();
+            showToast(text.importDeleted);
+            renderAllScreens();
+            return;
+          }
+          state.stationId = r.id;
+          playTrack(r.id, true);
+          navigate("player");
+        });
+        savedList.appendChild(li);
+      });
+    }
+  }
+
   function renderAllScreens() {
     renderPlayer();
     renderFavorites();
@@ -799,6 +1103,7 @@
     renderAlbumDetail();
     renderStations();
     renderAccount();
+    renderImportRadio();
   }
 
   function toggleLang() {
@@ -832,6 +1137,7 @@
           renderFavorites();
         },
       },
+      { label: text.importRadio, run: () => navigate("importRadio") },
       { label: text.uploadMp3, run: () => $("file-input-audio").click() },
     ];
 
@@ -965,9 +1271,15 @@
   $("stations-btn-right").addEventListener("click", () => navigate("account"));
   $("account-btn-left").addEventListener("click", () => navigate("stations"));
   $("account-btn-right").addEventListener("click", () => navigate("stations"));
+  $("import-btn-left").addEventListener("click", () => navigate("stations"));
+  $("import-btn-right").addEventListener("click", () => {
+    const u = $("imp-url")?.value || state.importDraftUrl;
+    const n = $("imp-name")?.value || state.importDraftName;
+    if (u) runRadioImport(u, n);
+  });
 
   // Glossy blue bottom station bar ("Pastoral") always returns to Player!
-  ["fav-bottom-bar", "detail-bottom-bar", "albums-bottom-bar", "stations-bottom-bar", "account-bottom-bar"].forEach(
+  ["fav-bottom-bar", "detail-bottom-bar", "albums-bottom-bar", "stations-bottom-bar", "account-bottom-bar", "import-bottom-bar"].forEach(
     (id) => $(id).addEventListener("click", () => navigate("player"))
   );
   $("iphone-home-btn").addEventListener("click", () => {
@@ -982,6 +1294,7 @@
 
   // Minimal desktop studio chrome
   $("studio-lang-btn").addEventListener("click", toggleLang);
+  $("studio-radio-btn").addEventListener("click", () => navigate("importRadio"));
   $("studio-upload-btn").addEventListener("click", () => $("file-input-audio").click());
   $("file-input-audio").addEventListener("change", (e) => {
     importAudioFiles(e.target.files);
@@ -1020,7 +1333,9 @@
   setTimeout(() => $("swipe-hint").classList.add("is-hidden"), 4800);
 
   // Boot initial track
-  audio.loadTrack(getTrack(state.currentTrackId), false);
+  const bootTrack = getTrack(state.currentTrackId);
+  audio.loadTrack(bootTrack, false);
+  syncNowPlayingWatcher(bootTrack);
   renderAllScreens();
   updateJumpPills();
 })();

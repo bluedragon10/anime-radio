@@ -23,8 +23,13 @@ window.MoeAudioEngine = (function () {
       this.htmlAudio.crossOrigin = "anonymous";
       this.mediaSource = null;
 
+      // Dedicated CORS-free Audio element for live internet radio streams
+      // (Icecast/Shoutcast servers often omit Access-Control-Allow-Origin headers)
+      this.streamAudio = new Audio();
+      this.streamAudio.preload = "none";
+
       this.currentTrack = null;
-      this.mode = "synth"; // 'synth' | 'file'
+      this.mode = "synth"; // 'synth' | 'file' | 'stream'
       this.isPlaying = false;
       this.volume = 0.72;
       this.muted = false;
@@ -39,6 +44,34 @@ window.MoeAudioEngine = (function () {
 
       this.onTimeUpdate = null;
       this.onEnded = null;
+      this.onStreamStatus = null;
+
+      this.streamAudio.addEventListener("waiting", () => {
+        if (this.mode === "stream" && this.onStreamStatus) this.onStreamStatus("buffering");
+      });
+      this.streamAudio.addEventListener("playing", () => {
+        if (this.mode === "stream") {
+          this.isPlaying = true;
+          if (this.onStreamStatus) this.onStreamStatus("playing");
+        }
+      });
+      this.streamAudio.addEventListener("pause", () => {
+        if (this.mode === "stream") {
+          this.isPlaying = false;
+          if (this.onStreamStatus) this.onStreamStatus("paused");
+        }
+      });
+      this.streamAudio.addEventListener("error", () => {
+        if (this.mode === "stream") {
+          this.isPlaying = false;
+          if (this.onStreamStatus) this.onStreamStatus("error");
+        }
+      });
+      this.streamAudio.addEventListener("timeupdate", () => {
+        if (this.mode === "stream" && this.onTimeUpdate) {
+          this.onTimeUpdate(this.streamAudio.currentTime || 0, this.getDuration());
+        }
+      });
 
       this.htmlAudio.addEventListener("timeupdate", () => {
         if (this.mode === "file" && this.onTimeUpdate) {
@@ -149,6 +182,10 @@ window.MoeAudioEngine = (function () {
     }
 
     getDuration() {
+      if (this.mode === "stream") {
+        const d = this.streamAudio.duration;
+        return Number.isFinite(d) && d > 0 ? d : Infinity;
+      }
       if (this.mode === "file") {
         const d = this.htmlAudio.duration;
         return Number.isFinite(d) && d > 0 ? d : this.currentTrack?.duration || 0;
@@ -157,6 +194,7 @@ window.MoeAudioEngine = (function () {
     }
 
     getCurrentTime() {
+      if (this.mode === "stream") return this.streamAudio.currentTime || 0;
       if (this.mode === "file") {
         return this.htmlAudio.currentTime || 0;
       }
@@ -166,12 +204,19 @@ window.MoeAudioEngine = (function () {
     loadTrack(track, autoPlay = false) {
       this.stopTimers();
       this.htmlAudio.pause();
+      this.streamAudio.pause();
+      this.streamAudio.removeAttribute("src");
+      this.streamAudio.load();
 
       this.currentTrack = track;
       this.elapsed = 0;
       this.stepIndex = 0;
 
-      if (track && track.fileUrl) {
+      if (track && track.streamUrl) {
+        this.mode = "stream";
+        this.streamAudio.src = track.streamUrl;
+        this.streamAudio.volume = this.muted ? 0 : this.volume;
+      } else if (track && track.fileUrl) {
         this.mode = "file";
         this.htmlAudio.src = track.fileUrl;
         this.htmlAudio.currentTime = 0;
@@ -197,6 +242,17 @@ window.MoeAudioEngine = (function () {
 
     play() {
       if (!this.currentTrack) return Promise.resolve();
+
+      if (this.mode === "stream") {
+        this.isPlaying = true;
+        this.streamAudio.volume = this.muted ? 0 : this.volume;
+        if (this.onStreamStatus) this.onStreamStatus("buffering");
+        return this.streamAudio.play().catch(() => {
+          this.isPlaying = false;
+          if (this.onStreamStatus) this.onStreamStatus("error");
+        });
+      }
+
       const ctx = this.ensureContext();
       this.isPlaying = true;
 
@@ -232,6 +288,8 @@ window.MoeAudioEngine = (function () {
       this.stopTimers();
       if (this.mode === "file") {
         this.htmlAudio.pause();
+      } else if (this.mode === "stream") {
+        this.streamAudio.pause();
       }
     }
 
@@ -246,6 +304,7 @@ window.MoeAudioEngine = (function () {
     }
 
     seek(seconds) {
+      if (this.mode === "stream") return;
       const dur = this.getDuration();
       const clamped = Math.max(0, Math.min(dur, seconds));
       if (this.mode === "file") {
@@ -274,6 +333,7 @@ window.MoeAudioEngine = (function () {
         );
       }
       this.htmlAudio.volume = this.mediaSource ? 1 : this.muted ? 0 : this.volume;
+      this.streamAudio.volume = this.muted ? 0 : this.volume;
     }
 
     setMuted(flag) {
@@ -286,6 +346,7 @@ window.MoeAudioEngine = (function () {
         );
       }
       this.htmlAudio.volume = this.mediaSource ? 1 : this.muted ? 0 : this.volume;
+      this.streamAudio.volume = this.muted ? 0 : this.volume;
     }
 
     setEQ(lowDb, midDb, highDb) {
