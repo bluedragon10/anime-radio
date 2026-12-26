@@ -36,6 +36,7 @@
       done: "Done",
       cancel: "Cancel",
       swipeHint: "‹ Swipe either side for controls ›",
+      tapToPlayRadio: "‹ Tap anywhere to start live radio ›",
       favAdded: "Saved to Favorites ♥",
       favRemoved: "Removed from Favorites",
       trashed: "Skipped & trashed",
@@ -103,6 +104,7 @@
       done: "完成",
       cancel: "取消",
       swipeHint: "‹ 左右任意一边滑动唤出控制栏 ›",
+      tapToPlayRadio: "‹ 点击任意处开始播放直播电台 ›",
       favAdded: "已一键收藏喜爱的歌曲 ♥",
       favRemoved: "已取消收藏",
       trashed: "已跳过并移出轮播",
@@ -171,12 +173,56 @@
   }
 
   const saved = loadSaved();
+  const initialImportedRadios = (() => {
+    const existing = Array.isArray(saved.importedRadios) ? saved.importedRadios : [];
+    const dismissed = Array.isArray(saved.dismissedRadioUrls) ? saved.dismissedRadioUrls : [];
+    const seen = new Set();
+    const byId = new Map(DEFAULT_TOP_RADIOS.map((p) => [p.id, p]));
+    const bySite = new Map(DEFAULT_TOP_RADIOS.map((p) => [p.siteUrl, p]));
+
+    // Upgrade any saved preset entries to the latest highest-quality streamUrls chain
+    const merged = existing.map((r) => {
+      const preset = byId.get(r.id) || (r.siteUrl ? bySite.get(r.siteUrl) : null);
+      if (preset) {
+        const upgraded = {
+          ...r,
+          streamUrl: preset.streamUrl,
+          streamUrls: preset.streamUrls,
+          quality: preset.quality,
+        };
+        seen.add(preset.siteUrl);
+        return upgraded;
+      }
+      seen.add(r.siteUrl || r.streamUrl);
+      return r;
+    });
+
+    DEFAULT_TOP_RADIOS.forEach((preset) => {
+      const key = preset.siteUrl || preset.streamUrl;
+      const isDismissed =
+        dismissed.includes(preset.streamUrl) ||
+        (preset.streamUrls || []).some((u) => dismissed.includes(u));
+      if (!seen.has(key) && !isDismissed) {
+        merged.push({ ...preset });
+        seen.add(key);
+      }
+    });
+    return merged;
+  })();
+
+  const defaultLiveRadioId = initialImportedRadios[0]?.id || "preset-listen-jpop";
+  const shouldMigrateToRadio = !saved.defaultModeRadioV1;
+
   const state = {
     lang: saved.lang === "zh" ? "zh" : "en",
     screen: "player", // player | favorites | albumDetail | albums | stations | account
     controlsOpen: false,
-    stationId: saved.stationId || "pastoral",
-    currentTrackId: saved.currentTrackId || "trk-01",
+    stationId: shouldMigrateToRadio
+      ? defaultLiveRadioId
+      : saved.stationId || defaultLiveRadioId,
+    currentTrackId: shouldMigrateToRadio
+      ? defaultLiveRadioId
+      : saved.currentTrackId || defaultLiveRadioId,
     activeAlbumId: "alb-pastoral",
     favoriteIds: Array.isArray(saved.favoriteIds)
       ? saved.favoriteIds
@@ -187,24 +233,13 @@
     trashedIds: Array.isArray(saved.trashedIds) ? saved.trashedIds : [],
     localTracks: [],
     dismissedRadioUrls: Array.isArray(saved.dismissedRadioUrls) ? saved.dismissedRadioUrls : [],
-    importedRadios: (() => {
-      const existing = Array.isArray(saved.importedRadios) ? saved.importedRadios : [];
-      const dismissed = Array.isArray(saved.dismissedRadioUrls) ? saved.dismissedRadioUrls : [];
-      const seen = new Set(existing.map((r) => r.streamUrl));
-      const merged = [...existing];
-      DEFAULT_TOP_RADIOS.forEach((preset) => {
-        if (!seen.has(preset.streamUrl) && !dismissed.includes(preset.streamUrl)) {
-          merged.push({ ...preset });
-          seen.add(preset.streamUrl);
-        }
-      });
-      return merged;
-    })(),
+    importedRadios: initialImportedRadios,
     importDraftUrl: "",
     importDraftName: "",
     importStatus: null,
     importBusy: false,
     liveMeta: null, // { radioId, title, artist, album, cover }
+    autoplayBlocked: false,
     editFavorites: false,
     account: saved.account || { bound: false, displayName: "Guest", handle: "" },
     studioTheme: THEMES.includes(saved.studioTheme) ? saved.studioTheme : "default",
@@ -231,6 +266,7 @@
           trashedIds: state.trashedIds.filter((id) => !id.startsWith("local-")),
           dismissedRadioUrls: state.dismissedRadioUrls.slice(0, 40),
           importedRadios: state.importedRadios.slice(0, 40),
+          defaultModeRadioV1: true,
           account: state.account,
           studioTheme: state.studioTheme,
           eq: state.eq,
@@ -542,8 +578,39 @@
     fill.style.width = `${pct}%`;
   };
   audio.onEnded = () => nextTrack();
+  let isBooting = true;
+  let unlockListenersActive = false;
+
+  function armAutoplayUnlock() {
+    if (unlockListenersActive) return;
+    unlockListenersActive = true;
+    const unlock = (e) => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+      unlockListenersActive = false;
+      state.autoplayBlocked = false;
+      // Don't double-toggle if the user explicitly clicked the Play button itself
+      if (e && e.target && e.target.closest && e.target.closest("#ctrl-play")) return;
+      if (!audio.isPlaying) {
+        audio.play();
+        renderPlayer();
+      }
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+  }
+
   audio.onStreamStatus = (status) => {
-    if (status === "buffering") {
+    if (status === "autoplay-blocked") {
+      state.autoplayBlocked = true;
+      $("swipe-hint").classList.remove("is-hidden");
+      armAutoplayUnlock();
+    } else if (status === "playing") {
+      state.autoplayBlocked = false;
+      setTimeout(() => {
+        if (!state.autoplayBlocked) $("swipe-hint").classList.add("is-hidden");
+      }, 3600);
+    } else if (status === "buffering" && !isBooting) {
       showToast(L().importBuffering);
     } else if (status === "error") {
       showToast(L().importPlayError);
@@ -576,7 +643,7 @@
         ? `${live.album} · LIVE · ${tr.title}`
         : `LIVE · ${tr.title}`
       : tAlbum(tr);
-    $("swipe-hint").textContent = L().swipeHint;
+    $("swipe-hint").textContent = state.autoplayBlocked ? L().tapToPlayRadio : L().swipeHint;
     $("studio-lang-btn").textContent = state.lang === "en" ? "中文" : "EN";
     $("studio-radio-btn").textContent = state.lang === "zh" ? "+ 电台" : "+ Radio";
     $("glyph-play").style.display = audio.isPlaying ? "none" : "block";
@@ -981,7 +1048,9 @@
     try {
       const resolved = await resolveRadioSource(rawUrl);
       const finalTitle = customName.trim() || resolved.title;
-      const existing = state.importedRadios.find((r) => r.streamUrl === resolved.streamUrl);
+      const existing = state.importedRadios.find(
+        (r) => r.streamUrl === resolved.streamUrl || (resolved.siteUrl && r.siteUrl === resolved.siteUrl)
+      );
       let entry = existing;
       if (!entry) {
         entry = {
@@ -992,13 +1061,18 @@
           customAlbum: `LIVE · ${resolved.host}`,
           customCover: resolved.cover || "assets/cover-jpop.jpg",
           streamUrl: resolved.streamUrl,
+          streamUrls: resolved.streamUrls || [resolved.streamUrl],
+          quality: resolved.quality || null,
           siteUrl: resolved.siteUrl,
           duration: Infinity,
           stations: ["all"],
         };
         state.importedRadios.unshift(entry);
-      } else if (customName.trim()) {
-        entry.title = finalTitle;
+      } else {
+        entry.streamUrl = resolved.streamUrl;
+        entry.streamUrls = resolved.streamUrls || [resolved.streamUrl];
+        entry.quality = resolved.quality || entry.quality || null;
+        if (customName.trim()) entry.title = finalTitle;
       }
       state.importBusy = false;
       state.importStatus = { kind: "ok", msg: text.importConnected(entry.title) };
@@ -1348,12 +1422,16 @@
     }
   });
 
-  setTimeout(() => $("swipe-hint").classList.add("is-hidden"), 4800);
+  setTimeout(() => {
+    if (!state.autoplayBlocked) $("swipe-hint").classList.add("is-hidden");
+  }, 4800);
 
-  // Boot initial track
+  // Boot directly into default Live Radio mode and start playing automatically
   const bootTrack = getTrack(state.currentTrackId);
-  audio.loadTrack(bootTrack, false);
+  persist();
+  audio.loadTrack(bootTrack, true);
   syncNowPlayingWatcher(bootTrack);
+  isBooting = false;
   renderAllScreens();
   updateJumpPills();
 })();

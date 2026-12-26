@@ -27,6 +27,8 @@ window.MoeAudioEngine = (function () {
       // (Icecast/Shoutcast servers often omit Access-Control-Allow-Origin headers)
       this.streamAudio = new Audio();
       this.streamAudio.preload = "none";
+      this.streamCandidates = [];
+      this.streamCandidateIdx = 0;
 
       this.currentTrack = null;
       this.mode = "synth"; // 'synth' | 'file' | 'stream'
@@ -62,10 +64,22 @@ window.MoeAudioEngine = (function () {
         }
       });
       this.streamAudio.addEventListener("error", () => {
-        if (this.mode === "stream") {
-          this.isPlaying = false;
-          if (this.onStreamStatus) this.onStreamStatus("error");
+        if (this.mode !== "stream") return;
+        // Automatically step down to the next highest-quality compatible stream URL
+        if (this.streamCandidateIdx + 1 < this.streamCandidates.length) {
+          this.streamCandidateIdx++;
+          this.streamAudio.src = this.streamCandidates[this.streamCandidateIdx];
+          this.streamAudio.volume = this.muted ? 0 : this.volume;
+          this.streamAudio.play().catch((err) => {
+            if (err && err.name === "NotAllowedError" && this.onStreamStatus) {
+              this.isPlaying = false;
+              this.onStreamStatus("autoplay-blocked");
+            }
+          });
+          return;
         }
+        this.isPlaying = false;
+        if (this.onStreamStatus) this.onStreamStatus("error");
       });
       this.streamAudio.addEventListener("timeupdate", () => {
         if (this.mode === "stream" && this.onTimeUpdate) {
@@ -212,9 +226,23 @@ window.MoeAudioEngine = (function () {
       this.elapsed = 0;
       this.stepIndex = 0;
 
-      if (track && track.streamUrl) {
+      if (track && (track.streamUrl || (Array.isArray(track.streamUrls) && track.streamUrls.length))) {
         this.mode = "stream";
-        this.streamAudio.src = track.streamUrl;
+        const rawList = Array.isArray(track.streamUrls) && track.streamUrls.length
+          ? track.streamUrls
+          : [track.streamUrl];
+        // Skip Opus/Ogg URLs upfront when browser canPlayType reports unsupported (e.g. older Safari)
+        const canOpus = Boolean(this.streamAudio.canPlayType('audio/ogg; codecs="opus"'));
+        const canOgg = Boolean(this.streamAudio.canPlayType('audio/ogg; codecs="vorbis"'));
+        const compatible = rawList.filter((u) => {
+          const low = String(u || "").toLowerCase();
+          if (low.includes("opus") && !canOpus) return false;
+          if (/\.ogg(\?|$)|\/ogg(\?|$)/.test(low) && !canOgg) return false;
+          return true;
+        });
+        this.streamCandidates = compatible.length ? compatible : rawList;
+        this.streamCandidateIdx = 0;
+        this.streamAudio.src = this.streamCandidates[0];
         this.streamAudio.volume = this.muted ? 0 : this.volume;
       } else if (track && track.fileUrl) {
         this.mode = "file";
@@ -247,9 +275,13 @@ window.MoeAudioEngine = (function () {
         this.isPlaying = true;
         this.streamAudio.volume = this.muted ? 0 : this.volume;
         if (this.onStreamStatus) this.onStreamStatus("buffering");
-        return this.streamAudio.play().catch(() => {
+        return this.streamAudio.play().catch((err) => {
           this.isPlaying = false;
-          if (this.onStreamStatus) this.onStreamStatus("error");
+          if (this.onStreamStatus) {
+            this.onStreamStatus(
+              err && err.name === "NotAllowedError" ? "autoplay-blocked" : "error"
+            );
+          }
         });
       }
 

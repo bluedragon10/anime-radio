@@ -146,13 +146,19 @@ window.MoefouAPI = (function () {
     }
   }
 
-  /* Known public internet radio site directory so typing a website homepage works instantly */
+  /* Known public internet radio site directory (ordered highest quality -> fallback) */
   const KNOWN_RADIO_SITES = [
     {
       match: (u) => /(^|\.)listen\.moe$/i.test(u.hostname) && /^\/kpop/i.test(u.pathname),
       title: "LISTEN.moe (K-Pop)",
       artist: "Live Anime & K-Pop Radio",
-      streamUrl: "https://listen.moe/kpop/stream",
+      streamUrl: "https://listen.moe/kpop/opus",
+      streamUrls: [
+        "https://listen.moe/kpop/opus",
+        "https://listen.moe/kpop/stream",
+        "https://listen.moe/kpop/fallback",
+      ],
+      quality: "Opus HQ",
       cover: "assets/cover-jpop.jpg",
       siteUrl: "https://listen.moe/kpop",
     },
@@ -160,7 +166,13 @@ window.MoefouAPI = (function () {
       match: (u) => /(^|\.)listen\.moe$/i.test(u.hostname),
       title: "LISTEN.moe (J-Pop)",
       artist: "Live Japanese & Anime Radio",
-      streamUrl: "https://listen.moe/stream",
+      streamUrl: "https://listen.moe/opus",
+      streamUrls: [
+        "https://listen.moe/opus",
+        "https://listen.moe/stream",
+        "https://listen.moe/fallback",
+      ],
+      quality: "Opus HQ",
       cover: "assets/cover-jpop.jpg",
       siteUrl: "https://listen.moe/",
     },
@@ -169,6 +181,11 @@ window.MoefouAPI = (function () {
       title: "R/a/dio",
       artist: "Live Anime & Game Music Stream",
       streamUrl: "https://stream.r-a-d.io/main.mp3",
+      streamUrls: [
+        "https://stream.r-a-d.io/main.mp3",
+        "https://stream.r-a-d.io/fallback.mp3",
+      ],
+      quality: "MP3 Main",
       cover: "assets/cover-pastoral.jpg",
       siteUrl: "https://r-a-d.io/",
     },
@@ -176,7 +193,13 @@ window.MoefouAPI = (function () {
       match: (u) => /(^|\.)(plaza\.one|nightwaveplaza\.com)$/i.test(u.hostname),
       title: "Nightwave Plaza",
       artist: "24/7 Vaporwave Radio",
-      streamUrl: "https://radio.plaza.one/mp3",
+      streamUrl: "https://radio.plaza.one/opus",
+      streamUrls: [
+        "https://radio.plaza.one/opus",
+        "https://radio.plaza.one/ogg",
+        "https://radio.plaza.one/mp3",
+      ],
+      quality: "Opus HQ",
       cover: "assets/cover-starlight.svg",
       siteUrl: "https://plaza.one/",
     },
@@ -185,6 +208,12 @@ window.MoefouAPI = (function () {
       title: "Gensokyo Radio",
       artist: "Touhou Doujin Music Radio",
       streamUrl: "https://stream.gensokyoradio.net/3",
+      streamUrls: [
+        "https://stream.gensokyoradio.net/3", // 256 kbps MP3 Enhanced
+        "https://stream.gensokyoradio.net/1", // 128 kbps MP3
+        "https://stream.gensokyoradio.net/2", // 64 kbps Opus
+      ],
+      quality: "256k MP3",
       cover: "assets/cover-fantasy.svg",
       siteUrl: "https://gensokyoradio.net/",
     },
@@ -193,6 +222,11 @@ window.MoefouAPI = (function () {
       title: "ANISON.FM",
       artist: "Anime Song & J-Pop Radio",
       streamUrl: "https://pool.anison.fm/AniSonFM(320)",
+      streamUrls: [
+        "https://pool.anison.fm/AniSonFM(320)",
+        "https://pool.anison.fm/AniSonFM(128)",
+      ],
+      quality: "320k MP3",
       cover: "assets/cover-alchemy.svg",
       siteUrl: "https://anison.fm/",
     },
@@ -201,6 +235,8 @@ window.MoefouAPI = (function () {
       title: "J1 HITS",
       artist: "Tokyo J-Pop & Anime Hits",
       streamUrl: "https://jenny.torontocast.com:2000/stream/J1HITS",
+      streamUrls: ["https://jenny.torontocast.com:2000/stream/J1HITS"],
+      quality: "128k MP3",
       cover: "assets/cover-jpop.jpg",
       siteUrl: "https://j1fm.tokyo/",
     },
@@ -209,6 +245,8 @@ window.MoefouAPI = (function () {
       title: "Vocaloid Radio",
       artist: "24/7 Vocaloid & Synth Radio",
       streamUrl: "https://vocaloid.radioca.st/stream",
+      streamUrls: ["https://vocaloid.radioca.st/stream"],
+      quality: "HQ",
       cover: "assets/cover-jpop.jpg",
       siteUrl: "https://vocaloidradio.com/",
     },
@@ -220,7 +258,12 @@ window.MoefouAPI = (function () {
         return {
           title: `SomaFM — ${slug}`,
           artist: "Listener-Supported Internet Radio",
-          streamUrl: `https://ice1.somafm.com/${slug}-128-mp3`,
+          streamUrl: `https://ice1.somafm.com/${slug}-256-mp3`,
+          streamUrls: [
+            `https://ice1.somafm.com/${slug}-256-mp3`,
+            `https://ice1.somafm.com/${slug}-128-mp3`,
+          ],
+          quality: "256k MP3",
           cover: "assets/cover-autumn.svg",
           siteUrl: `https://somafm.com/${slug}/`,
         };
@@ -235,6 +278,8 @@ window.MoefouAPI = (function () {
           title: `laut.fm / ${seg}`,
           artist: "Live laut.fm Station",
           streamUrl: `https://stream.laut.fm/${encodeURIComponent(seg)}`,
+          streamUrls: [`https://stream.laut.fm/${encodeURIComponent(seg)}`],
+          quality: "128k MP3",
           cover: "assets/cover-pastoral.jpg",
           siteUrl: `https://laut.fm/${encodeURIComponent(seg)}`,
         };
@@ -250,7 +295,13 @@ window.MoefouAPI = (function () {
       artist: "Live Japanese & Anime Radio",
       customAlbum: "LIVE · listen.moe",
       customCover: "assets/cover-jpop.jpg",
-      streamUrl: "https://listen.moe/stream",
+      streamUrl: "https://listen.moe/opus",
+      streamUrls: [
+        "https://listen.moe/opus",
+        "https://listen.moe/stream",
+        "https://listen.moe/fallback",
+      ],
+      quality: "Opus HQ",
       siteUrl: "https://listen.moe/",
       duration: Infinity,
       stations: ["all"],
@@ -262,7 +313,13 @@ window.MoefouAPI = (function () {
       artist: "Live K-Pop & Anime Radio",
       customAlbum: "LIVE · listen.moe/kpop",
       customCover: "assets/cover-jpop.jpg",
-      streamUrl: "https://listen.moe/kpop/stream",
+      streamUrl: "https://listen.moe/kpop/opus",
+      streamUrls: [
+        "https://listen.moe/kpop/opus",
+        "https://listen.moe/kpop/stream",
+        "https://listen.moe/kpop/fallback",
+      ],
+      quality: "Opus HQ",
       siteUrl: "https://listen.moe/kpop",
       duration: Infinity,
       stations: ["all"],
@@ -275,6 +332,11 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · r-a-d.io",
       customCover: "assets/cover-pastoral.jpg",
       streamUrl: "https://stream.r-a-d.io/main.mp3",
+      streamUrls: [
+        "https://stream.r-a-d.io/main.mp3",
+        "https://stream.r-a-d.io/fallback.mp3",
+      ],
+      quality: "MP3 Main",
       siteUrl: "https://r-a-d.io/",
       duration: Infinity,
       stations: ["all"],
@@ -287,6 +349,12 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · gensokyoradio.net",
       customCover: "assets/cover-fantasy.svg",
       streamUrl: "https://stream.gensokyoradio.net/3",
+      streamUrls: [
+        "https://stream.gensokyoradio.net/3",
+        "https://stream.gensokyoradio.net/1",
+        "https://stream.gensokyoradio.net/2",
+      ],
+      quality: "256k MP3",
       siteUrl: "https://gensokyoradio.net/",
       duration: Infinity,
       stations: ["all"],
@@ -299,6 +367,11 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · anison.fm",
       customCover: "assets/cover-alchemy.svg",
       streamUrl: "https://pool.anison.fm/AniSonFM(320)",
+      streamUrls: [
+        "https://pool.anison.fm/AniSonFM(320)",
+        "https://pool.anison.fm/AniSonFM(128)",
+      ],
+      quality: "320k MP3",
       siteUrl: "https://anison.fm/",
       duration: Infinity,
       stations: ["all"],
@@ -311,6 +384,8 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · torontocast",
       customCover: "assets/cover-jpop.jpg",
       streamUrl: "https://kathy.torontocast.com:3060/stream",
+      streamUrls: ["https://kathy.torontocast.com:3060/stream"],
+      quality: "128k MP3",
       siteUrl: "https://asiadreamradio.com/",
       duration: Infinity,
       stations: ["all"],
@@ -323,6 +398,8 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · asiadreamradio.com",
       customCover: "assets/cover-pastoral.jpg",
       streamUrl: "https://quincy.torontocast.com:2020/stream",
+      streamUrls: ["https://quincy.torontocast.com:2020/stream"],
+      quality: "128k MP3",
       siteUrl: "https://asiadreamradio.com/",
       duration: Infinity,
       stations: ["all"],
@@ -335,6 +412,8 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · asiadreamradio.com",
       customCover: "assets/cover-autumn.svg",
       streamUrl: "https://quincy.torontocast.com:2070/stream",
+      streamUrls: ["https://quincy.torontocast.com:2070/stream"],
+      quality: "128k MP3",
       siteUrl: "https://asiadreamradio.com/",
       duration: Infinity,
       stations: ["all"],
@@ -347,6 +426,8 @@ window.MoefouAPI = (function () {
       customAlbum: "LIVE · j1fm.tokyo",
       customCover: "assets/cover-jpop.jpg",
       streamUrl: "https://jenny.torontocast.com:2000/stream/J1HITS",
+      streamUrls: ["https://jenny.torontocast.com:2000/stream/J1HITS"],
+      quality: "128k MP3",
       siteUrl: "https://j1fm.tokyo/",
       duration: Infinity,
       stations: ["all"],
@@ -358,7 +439,13 @@ window.MoefouAPI = (function () {
       artist: "24/7 Vaporwave Radio",
       customAlbum: "LIVE · plaza.one",
       customCover: "assets/cover-starlight.svg",
-      streamUrl: "https://radio.plaza.one/mp3",
+      streamUrl: "https://radio.plaza.one/opus",
+      streamUrls: [
+        "https://radio.plaza.one/opus",
+        "https://radio.plaza.one/ogg",
+        "https://radio.plaza.one/mp3",
+      ],
+      quality: "Opus HQ",
       siteUrl: "https://plaza.one/",
       duration: Infinity,
       stations: ["all"],
@@ -397,19 +484,47 @@ window.MoefouAPI = (function () {
     );
   }
 
-  function extractPlaylistStream(text, baseUrl) {
+  function scoreStreamQuality(url) {
+    const u = String(url || "").toLowerCase();
+    let score = 100;
+    if (/(flac|lossless)/.test(u)) score += 500;
+    const brMatch = u.match(/(?:^|[^0-9])(320|256|192|160|128|96|64|48|32)(?:k|kbps|[^0-9]|$)/);
+    if (brMatch) score += parseInt(brMatch[1], 10);
+    if (/opus/.test(u)) score += 60;
+    else if (/\.ogg|vorbis/.test(u)) score += 35;
+    else if (/aac|m4a/.test(u)) score += 25;
+    if (/(mobile|low|fallback|64k|48k|32k)/.test(u)) score -= 80;
+    if (/(hq|high|enhanced|hd)/.test(u)) score += 45;
+    return score;
+  }
+
+  function rankStreamsByQuality(urls) {
+    const unique = Array.from(new Set((urls || []).filter(Boolean)));
+    return unique.sort((a, b) => scoreStreamQuality(b) - scoreStreamQuality(a));
+  }
+
+  function extractPlaylistStreams(text, baseUrl) {
     const lines = String(text || "").split(/\r?\n/);
+    const found = [];
     for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line || line.startsWith("#") || line.startsWith("[")) continue;
       const plsMatch = line.match(/^File\d+=(.+)$/i);
       const candidate = plsMatch ? plsMatch[1].trim() : line;
-      if (/^https?:\/\//i.test(candidate)) return candidate;
-      try {
-        return new URL(candidate, baseUrl).href;
-      } catch (_) {}
+      if (/^https?:\/\//i.test(candidate)) found.push(candidate);
+      else {
+        try {
+          const resolved = new URL(candidate, baseUrl).href;
+          if (/^https?:\/\//i.test(resolved)) found.push(resolved);
+        } catch (_) {}
+      }
     }
-    return null;
+    return rankStreamsByQuality(found);
+  }
+
+  function extractPlaylistStream(text, baseUrl) {
+    const ranked = extractPlaylistStreams(text, baseUrl);
+    return ranked[0] || null;
   }
 
   function absoluteUrl(maybeRelative, base) {
@@ -441,6 +556,8 @@ window.MoefouAPI = (function () {
             title: resolved.title,
             artist: resolved.artist,
             streamUrl: resolved.streamUrl,
+            streamUrls: resolved.streamUrls || [resolved.streamUrl],
+            quality: resolved.quality || null,
             siteUrl: resolved.siteUrl || u.href,
             cover: resolved.cover || "assets/cover-jpop.jpg",
             host,
@@ -455,12 +572,13 @@ window.MoefouAPI = (function () {
         const res = await fetch(u.href);
         if (res.ok) {
           const text = await res.text();
-          const streamUrl = extractPlaylistStream(text, u.href);
-          if (streamUrl) {
+          const streamUrls = extractPlaylistStreams(text, u.href);
+          if (streamUrls.length) {
             return {
               title: `${host} Radio`,
               artist: "Imported Playlist Stream",
-              streamUrl,
+              streamUrl: streamUrls[0],
+              streamUrls,
               siteUrl: u.href,
               cover: "assets/cover-pastoral.jpg",
               host,
@@ -536,11 +654,17 @@ window.MoefouAPI = (function () {
       }
     } catch (_) {}
 
+    let rankedStreams = [];
     if (!streamUrl) {
-      const urlMatch = html.match(
-        /https?:\/\/[^\s"'<>\\]+\.(?:mp3|aac|ogg|opus|m4a|m3u8)(?:\?[^\s"'<>\\]*)?/i
+      const urlMatches = html.match(
+        /https?:\/\/[^\s"'<>\\]+\.(?:flac|mp3|aac|ogg|opus|m4a|m3u8)(?:\?[^\s"'<>\\]*)?/gi
       );
-      if (urlMatch) streamUrl = urlMatch[0];
+      if (urlMatches && urlMatches.length) {
+        rankedStreams = rankStreamsByQuality(urlMatches);
+        streamUrl = rankedStreams[0];
+      }
+    } else {
+      rankedStreams = [streamUrl];
     }
 
     if (!streamUrl) {
@@ -548,7 +672,10 @@ window.MoefouAPI = (function () {
       if (plsMatch) {
         try {
           const pRes = await fetch(plsMatch[0]);
-          if (pRes.ok) streamUrl = extractPlaylistStream(await pRes.text(), plsMatch[0]);
+          if (pRes.ok) {
+            rankedStreams = extractPlaylistStreams(await pRes.text(), plsMatch[0]);
+            streamUrl = rankedStreams[0] || null;
+          }
         } catch (_) {}
       }
     }
@@ -563,6 +690,7 @@ window.MoefouAPI = (function () {
       title,
       artist: `Live from ${host}`,
       streamUrl,
+      streamUrls: rankedStreams.length ? rankedStreams : [streamUrl],
       siteUrl: u.href,
       cover,
       host,
