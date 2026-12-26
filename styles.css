@@ -1270,9 +1270,25 @@ body[data-studio-theme="graphited"] .studio-stage {
   cursor: pointer;
 }
 
-/* ==================== Edge-to-Edge Full-Screen on Mobile, iPad & PWA Standalone ==================== */
-@media (max-width: 900px), (display-mode: standalone), (display-mode: fullscreen) {
+/* ==================== Edge-to-Edge Full-Screen on Mobile, iPad, iPad mini & PWA Standalone ==================== */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse), (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #000000;
+  }
+
   .studio-stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     padding: 0;
     gap: 0;
     background: #000000;
@@ -1302,7 +1318,60 @@ body[data-studio-theme="graphited"] .studio-stage {
   }
 }
 
+@media (hover: none) and (pointer: coarse), (display-mode: standalone), (display-mode: fullscreen) {
+  .ios-status-bar {
+    display: none;
+  }
+
+  .ios-nav-bar {
+    padding-top: env(safe-area-inset-top);
+    height: calc(44px + env(safe-area-inset-top));
+  }
+
+  .ios-bottom-bar {
+    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(44px + env(safe-area-inset-bottom));
+  }
+
+  .ios-hint-pill {
+    top: max(18px, calc(env(safe-area-inset-top) + 12px));
+  }
+
+  .player-meta-band {
+    padding: 24px 20px max(22px, calc(env(safe-area-inset-bottom) + 16px));
+  }
+
+  .player-canvas.controls-open .player-meta-band {
+    padding-bottom: 16px;
+  }
+
+  .player-canvas.controls-open .ios-control-bar {
+    max-height: calc(78px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .ctrl-row {
+    height: 68px;
+  }
+}
+
+html.is-device-fullscreen,
+html.is-device-fullscreen body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000000;
+}
+
 html.is-device-fullscreen .studio-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   gap: 0;
   background: #000000;
@@ -1375,7 +1444,7 @@ html.is-device-fullscreen .meta-album {
   font-size: clamp(11.5px, 1.3vw, 14px);
 }
 
-/* On landscape iPad/tablet full-screen, show full uncropped artwork over blurred ambient backdrop */
+/* On landscape iPad/iPad mini/tablet full-screen, show full uncropped artwork over blurred ambient backdrop */
 @media (min-aspect-ratio: 11/10) {
   html.is-device-fullscreen .cover-backdrop {
     display: block;
@@ -1387,8 +1456,8 @@ html.is-device-fullscreen .meta-album {
   }
 }
 
-/* Also handle landscape narrow/tablet viewports even without UA flag */
-@media (max-width: 900px) and (min-aspect-ratio: 11/10) {
+@media (max-width: 1024px) and (min-aspect-ratio: 11/10),
+       (hover: none) and (pointer: coarse) and (min-aspect-ratio: 11/10) {
   .cover-backdrop {
     display: block;
   }
