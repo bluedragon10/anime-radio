@@ -35,7 +35,7 @@ if ($Listeners.Count -eq 0) {
   throw "Failed to bind port $Port on loopback."
 }
 
-Write-Host "Serving Moe FM Web App from $Root at http://localhost:$Port/"
+Write-Host "Serving anime.radio from $Root at http://localhost:$Port/"
 Write-Host "Press Ctrl+C to stop."
 
 function Send-HttpResponse {

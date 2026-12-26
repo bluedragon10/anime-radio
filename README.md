@@ -1,6 +1,6 @@
-# Moe FM · 萌否电台 (iOS 6 Web App)
+# anime.radio (iOS 6 Web App)
 
-A faithful interactive web recreation of Yimeng Wang's classic **Moe FM v2.0.1** iOS 6 client (`https://moe-fm.appstor.io/`).
+A faithful interactive web recreation inspired by Yimeng Wang's classic **Moe FM v2.0.1** iOS 6 client (`https://moe-fm.appstor.io/`), featuring live imported web radio streaming with real-time song/artist/artwork updates.
 
 ## iOS App Screens Included
 1. **Full-Screen Artwork Player (Hidden Controls)** — pure portrait album cover with black iOS 6 status bar and translucent bottom metadata gradient (`Title`, `Artist`, `Album`).

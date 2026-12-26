@@ -1,4 +1,4 @@
-/* Moe FM (萌否电台) Web Edition - Curated Original ACG Catalog & Musical Scores */
+/* anime.radio Web Edition - Curated Original ACG Catalog & Musical Scores */
 window.MOE_FM_DATA = (function () {
   const albums = [
     {
@@ -784,7 +784,7 @@ window.MOE_FM_DATA = (function () {
 
   const i18n = {
     en: {
-      appName: "Moe FM",
+      appName: "anime.radio",
       tagline: "萌音绕梁，三日不绝。",
       stations: "Stations",
       favorites: "Favorite Songs",
@@ -811,7 +811,7 @@ window.MOE_FM_DATA = (function () {
       prev: "Prev",
       searchPlaceholder: "Filter songs or albums...",
       noFavorites: "No favorite songs yet — tap ♥ while listening!",
-      noUploads: "No local tracks yet. Drop MP3, WAV, OGG, or M4A files above to play them in full-screen Moe FM mode!",
+      noUploads: "No local tracks yet. Drop MP3, WAV, OGG, or M4A files above to play them in full-screen anime.radio mode!",
       noHistory: "No listening history yet. Press Play to start scrobbling.",
       dropTitle: "Share or Import Local Audio",
       dropSub: "Drag & drop MP3 / WAV / OGG / M4A files here, or click to choose",
@@ -824,12 +824,12 @@ window.MOE_FM_DATA = (function () {
       upcoming: "Up Next in Rotation",
       history: "Listening History",
       trashedTitle: "Trashed Tracks",
-      accountTitle: "Moe FM Account",
+      accountTitle: "anime.radio Account",
       bindHint: "Legacy moe.fm API servers are offline, so your account binds locally in this browser to persist favorites, uploaded track metadata, radio preferences, and listening history.",
       bindBtn: "Bind Local Account",
       unbindBtn: "Sign Out",
       displayName: "Display Name",
-      emailOrHandle: "Moe FM Handle",
+      emailOrHandle: "anime.radio Handle",
       whatsNew: "What's New · v2.0.1 Web",
       whatsNewNote: "Rebuilt as an interactive web app with full-screen artwork, swipe-from-either-side hidden controls, Web Audio ACG synth radio, local MP3 imports, and bilingual UI.",
       themeLabel: "Appearance",
@@ -853,7 +853,7 @@ window.MOE_FM_DATA = (function () {
       clearTrash: "Restore All",
     },
     zh: {
-      appName: "萌否电台",
+      appName: "anime.radio",
       tagline: "萌音绕梁，三日不绝。",
       stations: "电台",
       favorites: "喜爱的歌曲",
@@ -893,12 +893,12 @@ window.MOE_FM_DATA = (function () {
       upcoming: "即将播放",
       history: "收听记录",
       trashedTitle: "已屏蔽歌曲",
-      accountTitle: "绑定萌否帐号",
+      accountTitle: "绑定 anime.radio 帐号",
       bindHint: "因原 moe.fm 官方 API 已停服，帐号将在当前浏览器本地绑定，用于保存收藏、专辑偏好、上传曲目信息与收听记录。",
       bindBtn: "绑定本地帐号",
       unbindBtn: "退出绑定",
       displayName: "昵称",
-      emailOrHandle: "萌否帐号名",
+      emailOrHandle: "anime.radio 帐号名",
       whatsNew: "版本更新 · v2.0.1 网页版",
       whatsNewNote: "网页版完整复刻：全屏养眼封面、左右双侧滑动隐藏控制栏、Web Audio 原创 ACG 合成电台、本地 MP3 导入与中英双语切换。",
       themeLabel: "界面主题",

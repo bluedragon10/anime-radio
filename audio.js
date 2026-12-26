@@ -1,4 +1,4 @@
-/* Moe FM Web Audio Hybrid Engine: Expressive ACG Synth + Local File Player */
+/* anime.radio Web Audio Hybrid Engine: Expressive ACG Synth + Local File Player + Live Streams */
 window.MoeAudioEngine = (function () {
   function midiToFreq(m) {
     return 440 * Math.pow(2, (m - 69) / 12);

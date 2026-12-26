@@ -1,4 +1,4 @@
-/* Moe FM · 萌否电台 — Authentic iOS 6 App Recreation */
+/* anime.radio — Authentic iOS 6 App Recreation */
 
 :root {
   --blue-hi: #7eb5ff;
@@ -309,8 +309,9 @@ body[data-studio-theme="graphited"] .studio-stage {
 .signal-bars .b5 { height: 9px; opacity: 0.4; }
 
 .carrier-name {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .status-center {

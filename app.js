@@ -1,4 +1,4 @@
-/* Moe FM · 萌否电台 — Authentic iOS 6 App Controller */
+/* anime.radio — Authentic iOS 6 App Controller */
 (function () {
   const { albums, tracks: builtInTracks, stations } = window.MOE_FM_DATA;
   const {
@@ -68,7 +68,7 @@
       play: "Play",
       radioChannels: "RADIO CHANNELS",
       libraryGroup: "LIBRARY",
-      accountGroup: "MOE FM ACCOUNT",
+      accountGroup: "ANIME.RADIO ACCOUNT",
       prefsGroup: "PREFERENCES",
       bindBtn: "Bind Local Account",
       logoutBtn: "Logout",
@@ -135,9 +135,9 @@
       play: "播放",
       radioChannels: "电台频道",
       libraryGroup: "曲库",
-      accountGroup: "萌否帐号",
+      accountGroup: "anime.radio 帐号",
       prefsGroup: "偏好设置",
-      bindBtn: "绑定萌否本地帐号",
+      bindBtn: "绑定本地帐号",
       logoutBtn: "注销",
       logoutConfirm: "确定要注销吗？",
       eqGroup: "均衡器",
