@@ -4,6 +4,7 @@
   const {
     FAV_TYPE_LOVE,
     FAV_TYPE_IGNORE,
+    DEFAULT_TOP_RADIOS,
     RADIO_PRESETS,
     resolveRadioSource,
     startNowPlayingWatcher,
@@ -185,7 +186,20 @@
       : ["alb-alchemy", "alb-pastoral"],
     trashedIds: Array.isArray(saved.trashedIds) ? saved.trashedIds : [],
     localTracks: [],
-    importedRadios: Array.isArray(saved.importedRadios) ? saved.importedRadios : [],
+    dismissedRadioUrls: Array.isArray(saved.dismissedRadioUrls) ? saved.dismissedRadioUrls : [],
+    importedRadios: (() => {
+      const existing = Array.isArray(saved.importedRadios) ? saved.importedRadios : [];
+      const dismissed = Array.isArray(saved.dismissedRadioUrls) ? saved.dismissedRadioUrls : [];
+      const seen = new Set(existing.map((r) => r.streamUrl));
+      const merged = [...existing];
+      DEFAULT_TOP_RADIOS.forEach((preset) => {
+        if (!seen.has(preset.streamUrl) && !dismissed.includes(preset.streamUrl)) {
+          merged.push({ ...preset });
+          seen.add(preset.streamUrl);
+        }
+      });
+      return merged;
+    })(),
     importDraftUrl: "",
     importDraftName: "",
     importStatus: null,
@@ -215,7 +229,8 @@
           favoriteIds: state.favoriteIds.filter((id) => !id.startsWith("local-")),
           favoriteAlbumIds: state.favoriteAlbumIds,
           trashedIds: state.trashedIds.filter((id) => !id.startsWith("local-")),
-          importedRadios: state.importedRadios.slice(0, 30),
+          dismissedRadioUrls: state.dismissedRadioUrls.slice(0, 40),
+          importedRadios: state.importedRadios.slice(0, 40),
           account: state.account,
           studioTheme: state.studioTheme,
           eq: state.eq,
@@ -706,9 +721,9 @@
 
     const body = $("stations-body");
     body.innerHTML = `
+      ${state.importedRadios.length ? `<div class="group-label">${text.importedGroup} (${state.importedRadios.length})</div><ul class="grouped-card" id="imp-st-card"></ul>` : ""}
       <div class="group-label">${text.radioChannels}</div>
       <ul class="grouped-card" id="st-card"></ul>
-      ${state.importedRadios.length ? `<div class="group-label">${text.importedGroup}</div><ul class="grouped-card" id="imp-st-card"></ul>` : ""}
       <div class="group-label">${text.libraryGroup}</div>
       <ul class="grouped-card" id="lib-card"></ul>
     `;
@@ -1078,6 +1093,9 @@
         li.addEventListener("click", (e) => {
           if (e.target.closest(".delete-circle")) {
             e.stopPropagation();
+            if (r.streamUrl && !state.dismissedRadioUrls.includes(r.streamUrl)) {
+              state.dismissedRadioUrls.push(r.streamUrl);
+            }
             state.importedRadios = state.importedRadios.filter((x) => x.id !== r.id);
             state.favoriteIds = state.favoriteIds.filter((id) => id !== r.id);
             if (state.stationId === r.id) state.stationId = "pastoral";

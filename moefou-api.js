@@ -189,6 +189,22 @@ window.MoefouAPI = (function () {
       siteUrl: "https://gensokyoradio.net/",
     },
     {
+      match: (u) => /(^|\.)anison\.fm$/i.test(u.hostname),
+      title: "ANISON.FM",
+      artist: "Anime Song & J-Pop Radio",
+      streamUrl: "https://pool.anison.fm/AniSonFM(320)",
+      cover: "assets/cover-alchemy.svg",
+      siteUrl: "https://anison.fm/",
+    },
+    {
+      match: (u) => /(^|\.)j1fm\.tokyo$/i.test(u.hostname),
+      title: "J1 HITS",
+      artist: "Tokyo J-Pop & Anime Hits",
+      streamUrl: "https://jenny.torontocast.com:2000/stream/J1HITS",
+      cover: "assets/cover-jpop.jpg",
+      siteUrl: "https://j1fm.tokyo/",
+    },
+    {
       match: (u) => /(^|\.)vocaloidradio\.com$/i.test(u.hostname),
       title: "Vocaloid Radio",
       artist: "24/7 Vocaloid & Synth Radio",
@@ -226,13 +242,138 @@ window.MoefouAPI = (function () {
     },
   ];
 
+  const DEFAULT_TOP_RADIOS = [
+    {
+      id: "preset-listen-jpop",
+      albumId: null,
+      title: "LISTEN.moe (J-Pop)",
+      artist: "Live Japanese & Anime Radio",
+      customAlbum: "LIVE · listen.moe",
+      customCover: "assets/cover-jpop.jpg",
+      streamUrl: "https://listen.moe/stream",
+      siteUrl: "https://listen.moe/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-listen-kpop",
+      albumId: null,
+      title: "LISTEN.moe (K-Pop)",
+      artist: "Live K-Pop & Anime Radio",
+      customAlbum: "LIVE · listen.moe/kpop",
+      customCover: "assets/cover-jpop.jpg",
+      streamUrl: "https://listen.moe/kpop/stream",
+      siteUrl: "https://listen.moe/kpop",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-radio-main",
+      albumId: null,
+      title: "R/a/dio",
+      artist: "Live Anime & Game Music Stream",
+      customAlbum: "LIVE · r-a-d.io",
+      customCover: "assets/cover-pastoral.jpg",
+      streamUrl: "https://stream.r-a-d.io/main.mp3",
+      siteUrl: "https://r-a-d.io/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-gensokyo",
+      albumId: null,
+      title: "Gensokyo Radio",
+      artist: "Touhou Doujin Music Radio",
+      customAlbum: "LIVE · gensokyoradio.net",
+      customCover: "assets/cover-fantasy.svg",
+      streamUrl: "https://stream.gensokyoradio.net/3",
+      siteUrl: "https://gensokyoradio.net/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-anison",
+      albumId: null,
+      title: "ANISON.FM",
+      artist: "Anime Song & J-Pop Radio",
+      customAlbum: "LIVE · anison.fm",
+      customCover: "assets/cover-alchemy.svg",
+      streamUrl: "https://pool.anison.fm/AniSonFM(320)",
+      siteUrl: "https://anison.fm/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-kawaii",
+      albumId: null,
+      title: "J-Pop Powerplay Kawaii",
+      artist: "Asia DREAM Radio · Kawaii & Anime",
+      customAlbum: "LIVE · torontocast",
+      customCover: "assets/cover-jpop.jpg",
+      streamUrl: "https://kathy.torontocast.com:3060/stream",
+      siteUrl: "https://asiadreamradio.com/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-japan-hits",
+      albumId: null,
+      title: "Japan Hits (Asia DREAM)",
+      artist: "Contemporary J-Pop & Anime Themes",
+      customAlbum: "LIVE · asiadreamradio.com",
+      customCover: "assets/cover-pastoral.jpg",
+      streamUrl: "https://quincy.torontocast.com:2020/stream",
+      siteUrl: "https://asiadreamradio.com/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-sakura",
+      albumId: null,
+      title: "J-Pop Sakura (懐かしい)",
+      artist: "Classic 60s–00s Japanese Hits",
+      customAlbum: "LIVE · asiadreamradio.com",
+      customCover: "assets/cover-autumn.svg",
+      streamUrl: "https://quincy.torontocast.com:2070/stream",
+      siteUrl: "https://asiadreamradio.com/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-j1hits",
+      albumId: null,
+      title: "J1 HITS",
+      artist: "Tokyo J-Pop & Anime Hits",
+      customAlbum: "LIVE · j1fm.tokyo",
+      customCover: "assets/cover-jpop.jpg",
+      streamUrl: "https://jenny.torontocast.com:2000/stream/J1HITS",
+      siteUrl: "https://j1fm.tokyo/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+    {
+      id: "preset-plaza",
+      albumId: null,
+      title: "Nightwave Plaza",
+      artist: "24/7 Vaporwave Radio",
+      customAlbum: "LIVE · plaza.one",
+      customCover: "assets/cover-starlight.svg",
+      streamUrl: "https://radio.plaza.one/mp3",
+      siteUrl: "https://plaza.one/",
+      duration: Infinity,
+      stations: ["all"],
+    },
+  ];
+
   const RADIO_PRESETS = [
     { label: "listen.moe", url: "https://listen.moe/" },
     { label: "listen.moe/kpop", url: "https://listen.moe/kpop" },
     { label: "r-a-d.io", url: "https://r-a-d.io/" },
-    { label: "somafm.com/groovesalad", url: "https://somafm.com/groovesalad" },
-    { label: "plaza.one", url: "https://plaza.one/" },
     { label: "gensokyoradio.net", url: "https://gensokyoradio.net/" },
+    { label: "anison.fm", url: "https://anison.fm/" },
+    { label: "j1fm.tokyo", url: "https://j1fm.tokyo/" },
+    { label: "plaza.one", url: "https://plaza.one/" },
+    { label: "somafm.com/groovesalad", url: "https://somafm.com/groovesalad" },
   ];
 
   function normalizeWebsiteUrl(raw) {
@@ -717,6 +858,40 @@ window.MoefouAPI = (function () {
       return stop;
     }
 
+    // 5b. ANISON.FM — JSON API (https://anison.fm/status.php?widget=true)
+    if (/(^|\.)anison\.fm$/i.test(host)) {
+      const poll = async () => {
+        if (stopped) return;
+        try {
+          const res = await fetch("https://anison.fm/status.php?widget=true");
+          if (res.ok) {
+            const data = await res.json();
+            const onAir = data?.on_air || data;
+            const artist = (onAir?.artist || "").replace(/<[^>]+>/g, "").trim();
+            const title = (onAir?.track || onAir?.title || "").replace(/<[^>]+>/g, "").trim();
+            const album = (onAir?.anime || "").replace(/<[^>]+>/g, "").trim();
+            const rawImg = data?.poster || onAir?.poster || "";
+            const cover = rawImg
+              ? /^https?:\/\//i.test(rawImg)
+                ? rawImg
+                : `https://anison.fm${rawImg.startsWith("/") ? "" : "/"}${rawImg}`
+              : null;
+            if (title || artist) {
+              await emit({
+                title,
+                artist,
+                album: album || "ANISON.FM",
+                cover,
+              });
+            }
+          }
+        } catch (_) {}
+      };
+      poll();
+      pollTimer = setInterval(poll, 12000);
+      return stop;
+    }
+
     // 6. laut.fm — JSON API (https://api.laut.fm/station/<slug>/current_song)
     if (/(^|\.)laut\.fm$/i.test(host)) {
       const seg = site.pathname.replace(/^\/+|\/+$/g, "").split("/")[0];
@@ -791,6 +966,7 @@ window.MoefouAPI = (function () {
     DEFAULT_MOEFM_BASE_URL,
     FAV_TYPE_LOVE,
     FAV_TYPE_IGNORE,
+    DEFAULT_TOP_RADIOS,
     RADIO_PRESETS,
     resolveRadioSource,
     startNowPlayingWatcher,
