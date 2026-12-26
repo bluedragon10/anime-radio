@@ -404,6 +404,18 @@ body[data-studio-theme="graphited"] .studio-stage {
   touch-action: pan-y;
 }
 
+.cover-backdrop {
+  display: none;
+  position: absolute;
+  inset: -36px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(42px) saturate(1.25) brightness(0.58);
+  transform: scale(1.08);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .cover-img {
   position: absolute;
   inset: 0;
@@ -414,6 +426,7 @@ body[data-studio-theme="graphited"] .studio-stage {
   opacity: 0;
   transition: opacity 0.45s ease;
   pointer-events: none;
+  z-index: 1;
 }
 
 .cover-img.is-active {
@@ -462,6 +475,17 @@ body[data-studio-theme="graphited"] .studio-stage {
 
 .ios-hint-pill.is-hidden {
   opacity: 0;
+}
+
+.ios-hint-pill.is-autoplay-cta {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(68, 131, 236, 0.94) 0%, rgba(27, 84, 200, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
 }
 
 .player-overlay-wrap {
@@ -1246,8 +1270,8 @@ body[data-studio-theme="graphited"] .studio-stage {
   cursor: pointer;
 }
 
-/* ==================== Edge-to-Edge Real Mobile Experience ==================== */
-@media (max-width: 520px) {
+/* ==================== Edge-to-Edge Full-Screen on Mobile, iPad & PWA Standalone ==================== */
+@media (max-width: 900px), (display-mode: standalone), (display-mode: fullscreen) {
   .studio-stage {
     padding: 0;
     gap: 0;
@@ -1275,5 +1299,102 @@ body[data-studio-theme="graphited"] .studio-stage {
     min-height: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+}
+
+html.is-device-fullscreen .studio-stage {
+  padding: 0;
+  gap: 0;
+  background: #000000;
+}
+
+html.is-device-fullscreen .studio-chrome,
+html.is-device-fullscreen .iphone-speaker,
+html.is-device-fullscreen .iphone-home-btn,
+html.is-device-fullscreen .ios-status-bar {
+  display: none;
+}
+
+html.is-device-fullscreen .iphone-frame {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: #000000;
+  box-shadow: none;
+}
+
+html.is-device-fullscreen .iphone-screen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.is-device-fullscreen .ios-nav-bar {
+  padding-top: env(safe-area-inset-top);
+  height: calc(44px + env(safe-area-inset-top));
+}
+
+html.is-device-fullscreen .ios-bottom-bar {
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(44px + env(safe-area-inset-bottom));
+}
+
+html.is-device-fullscreen .ios-hint-pill {
+  top: max(18px, calc(env(safe-area-inset-top) + 12px));
+}
+
+html.is-device-fullscreen .player-meta-band {
+  padding: 24px 20px max(22px, calc(env(safe-area-inset-bottom) + 16px));
+}
+
+html.is-device-fullscreen .player-canvas.controls-open .player-meta-band {
+  padding-bottom: 16px;
+}
+
+html.is-device-fullscreen .player-canvas.controls-open .ios-control-bar {
+  max-height: calc(78px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+html.is-device-fullscreen .ctrl-row {
+  height: 68px;
+}
+
+html.is-device-fullscreen .meta-title {
+  font-size: clamp(22px, 3.2vw, 32px);
+}
+
+html.is-device-fullscreen .meta-artist {
+  font-size: clamp(14px, 1.8vw, 18px);
+}
+
+html.is-device-fullscreen .meta-album {
+  font-size: clamp(11.5px, 1.3vw, 14px);
+}
+
+/* On landscape iPad/tablet full-screen, show full uncropped artwork over blurred ambient backdrop */
+@media (min-aspect-ratio: 11/10) {
+  html.is-device-fullscreen .cover-backdrop {
+    display: block;
+  }
+
+  html.is-device-fullscreen .cover-img {
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+/* Also handle landscape narrow/tablet viewports even without UA flag */
+@media (max-width: 900px) and (min-aspect-ratio: 11/10) {
+  .cover-backdrop {
+    display: block;
+  }
+
+  .cover-img {
+    object-fit: contain;
+    object-position: center;
   }
 }

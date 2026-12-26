@@ -21,12 +21,18 @@ window.MoeAudioEngine = (function () {
       this.htmlAudio = new Audio();
       this.htmlAudio.preload = "metadata";
       this.htmlAudio.crossOrigin = "anonymous";
+      this.htmlAudio.playsInline = true;
+      this.htmlAudio.setAttribute("playsinline", "");
+      this.htmlAudio.setAttribute("webkit-playsinline", "");
       this.mediaSource = null;
 
       // Dedicated CORS-free Audio element for live internet radio streams
       // (Icecast/Shoutcast servers often omit Access-Control-Allow-Origin headers)
       this.streamAudio = new Audio();
       this.streamAudio.preload = "none";
+      this.streamAudio.playsInline = true;
+      this.streamAudio.setAttribute("playsinline", "");
+      this.streamAudio.setAttribute("webkit-playsinline", "");
       this.streamCandidates = [];
       this.streamCandidateIdx = 0;
 
@@ -231,13 +237,14 @@ window.MoeAudioEngine = (function () {
         const rawList = Array.isArray(track.streamUrls) && track.streamUrls.length
           ? track.streamUrls
           : [track.streamUrl];
-        // Skip Opus/Ogg URLs upfront when browser canPlayType reports unsupported (e.g. older Safari)
+        // Skip Opus/Ogg URLs upfront when browser canPlayType reports unsupported (e.g. iPadOS/Safari)
         const canOpus = Boolean(this.streamAudio.canPlayType('audio/ogg; codecs="opus"'));
         const canOgg = Boolean(this.streamAudio.canPlayType('audio/ogg; codecs="vorbis"'));
         const compatible = rawList.filter((u) => {
           const low = String(u || "").toLowerCase();
           if (low.includes("opus") && !canOpus) return false;
           if (/\.ogg(\?|$)|\/ogg(\?|$)/.test(low) && !canOgg) return false;
+          if (/listen\.moe\/(kpop\/)?stream(\?|$)/.test(low) && !canOgg) return false;
           return true;
         });
         this.streamCandidates = compatible.length ? compatible : rawList;

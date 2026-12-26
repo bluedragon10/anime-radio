@@ -3,9 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="anime.radio" />
+  <meta name="theme-color" content="#000000" />
   <title>anime.radio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon.jpg" />
   <link rel="icon" type="image/jpeg" href="assets/icon.jpg" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isMobileOrTablet = isIPad || /iPhone|iPod|Android/i.test(ua);
+      var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      if (isMobileOrTablet || isStandalone) {
+        document.documentElement.classList.add("is-device-fullscreen");
+      }
+      if (isIPad) {
+        document.documentElement.classList.add("is-ipad");
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="studio-stage">
@@ -56,6 +77,7 @@
           <!-- SCREEN 1 & 2: Full-Screen Artwork Player (Hidden Swipe Controls) -->
           <section class="ios-screen is-active" id="screen-player" data-screen="player" aria-label="anime.radio Player">
             <div class="player-canvas" id="player-canvas">
+              <div id="cover-backdrop" class="cover-backdrop" aria-hidden="true"></div>
               <img id="cover-a" class="cover-img is-active" src="assets/cover-pastoral.jpg" alt="Album Artwork" draggable="false" />
               <img id="cover-b" class="cover-img" src="assets/cover-pastoral.jpg" alt="" aria-hidden="true" draggable="false" />
 

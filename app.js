@@ -451,12 +451,16 @@
     imgEl.addEventListener("error", () => {
       if (imgEl.getAttribute("src") !== fallbackCoverForError) {
         imgEl.src = fallbackCoverForError;
+        const backdrop = $("cover-backdrop");
+        if (backdrop) backdrop.style.backgroundImage = `url("${fallbackCoverForError}")`;
       }
     });
   });
 
   function setCover(src, fallbackSrc = "assets/cover-jpop.jpg") {
     fallbackCoverForError = fallbackSrc;
+    const backdrop = $("cover-backdrop");
+    if (backdrop) backdrop.style.backgroundImage = `url("${src}")`;
     const nextSlot = state.activeImgSlot === "a" ? "b" : "a";
     const nextImg = nextSlot === "a" ? $("cover-a") : $("cover-b");
     const prevImg = nextSlot === "a" ? $("cover-b") : $("cover-a");
@@ -584,9 +588,9 @@
   function armAutoplayUnlock() {
     if (unlockListenersActive) return;
     unlockListenersActive = true;
+    const events = ["pointerdown", "touchstart", "click", "keydown"];
     const unlock = (e) => {
-      window.removeEventListener("pointerdown", unlock, true);
-      window.removeEventListener("keydown", unlock, true);
+      events.forEach((ev) => window.removeEventListener(ev, unlock, true));
       unlockListenersActive = false;
       state.autoplayBlocked = false;
       // Don't double-toggle if the user explicitly clicked the Play button itself
@@ -596,8 +600,7 @@
         renderPlayer();
       }
     };
-    window.addEventListener("pointerdown", unlock, true);
-    window.addEventListener("keydown", unlock, true);
+    events.forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
   }
 
   audio.onStreamStatus = (status) => {
@@ -643,7 +646,9 @@
         ? `${live.album} · LIVE · ${tr.title}`
         : `LIVE · ${tr.title}`
       : tAlbum(tr);
-    $("swipe-hint").textContent = state.autoplayBlocked ? L().tapToPlayRadio : L().swipeHint;
+    const hintEl = $("swipe-hint");
+    hintEl.textContent = state.autoplayBlocked ? L().tapToPlayRadio : L().swipeHint;
+    hintEl.classList.toggle("is-autoplay-cta", state.autoplayBlocked);
     $("studio-lang-btn").textContent = state.lang === "en" ? "中文" : "EN";
     $("studio-radio-btn").textContent = state.lang === "zh" ? "+ 电台" : "+ Radio";
     $("glyph-play").style.display = audio.isPlaying ? "none" : "block";
